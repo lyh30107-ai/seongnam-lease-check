@@ -1,0 +1,6 @@
+streamlit>=1.50
+openai
+kiwipiepy
+rank_bm25
+numpy
+pyyaml
