@@ -1,0 +1,321 @@
+"""임대차 문의 검토함. 실행: streamlit run app/ui/inbox.py
+
+문의가 들어오면 에이전트가 분류하고 회신 초안과 근거를 준비해 담당자에게 넘긴다.
+담당자는 이 화면에서 초안을 고치고 승인한다. 승인하지 않은 회신은 발송 상태가 되지 않으며, 발송도 실제로 보내지 않고 발송함에 쌓기만 한다.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import streamlit as st  # noqa: E402
+
+from app.core.agent import Inquiry, Store, handle  # noqa: E402
+from app.core.agent.models import AI, EXPERT, KST, NEED_INFO, QUICK, RULE  # noqa: E402
+from app.core.agent.store import ACTIONS  # noqa: E402
+from app.core.rag.answer import CHAT_MODEL  # noqa: E402
+from app.core.rag.index import get_kb  # noqa: E402
+from app.core.rules.models import CheckInput  # noqa: E402
+
+FIXTURES = ROOT / "tests" / "fixtures"
+DB_PATH = ROOT / "app" / "data" / "inbox.sqlite"
+CASE_LABEL = "가상 사례"
+NO_CASE, WITH_CASE = "서류 없음", "가상 사례 서류(계약서·등기부·건축물대장·광고)"
+ROUTE_COLOR = {QUICK: "green", NEED_INFO: "orange", EXPERT: "red"}
+ACTOR_COLOR = {AI: "violet", RULE: "blue"}          # 그 밖의 이름은 담당자
+STATUS_HELP = {"검토 대기": "담당자가 아직 처리하지 않은 건", "승인": "담당자가 승인함. 발송 전",
+               "발송(모의)": "발송함에 들어감(실제로 보내지 않음)", "보완 요청": "이용자에게 자료를 더 요청함",
+               "이관": "전문 상담 창구로 넘김"}
+
+st.set_page_config(page_title="임대차 문의 검토함", layout="wide")
+
+
+# ── 한 번만 만드는 것들 ──────────────────────────────────────────────
+@st.cache_resource
+def store() -> Store:
+    return Store(DB_PATH)
+
+
+@st.cache_resource
+def model_tools():
+    """(OpenAI 클라이언트, 임베딩 질의 함수). 키가 없으면 (None, None)이고 규칙만으로 처리한다."""
+    try:
+        from app.core.rag.embedding import make_embed_query, openai_client
+        client = openai_client()
+    except (RuntimeError, ImportError):
+        return None, None
+    try:
+        return client, make_embed_query(client)
+    except Exception:  # 임베딩 색인이 없으면 낱말 검색만 쓴다
+        return client, None
+
+
+@st.cache_data
+def sample_inquiries() -> list[dict]:
+    path = FIXTURES / "inquiries.jsonl"
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def sample_case() -> CheckInput:
+    data = json.loads((FIXTURES / "sample_case.json").read_text(encoding="utf-8"))
+    data.pop("_comment", None)
+    return CheckInput.from_dict(data)
+
+
+def process(text: str, with_case: bool):
+    client, embed_query = model_tools()
+    inquiry = Inquiry(text, sample_case() if with_case else None, CASE_LABEL if with_case else None)
+    return handle(inquiry, client=client, embed_query=embed_query, use_model=client is not None)
+
+
+def badge(label: str, color: str) -> str:
+    return f":{color}-badge[{label}]"
+
+
+def who(actor: str) -> str:
+    return badge(actor, ACTOR_COLOR.get(actor, "green"))
+
+
+# ── 문의 접수(왼쪽) ──────────────────────────────────────────────────
+def pick_sample() -> None:
+    row = st.session_state.get("sample")
+    if row:
+        st.session_state["text"] = row["text"]
+        st.session_state["attach"] = WITH_CASE if row["case"] else NO_CASE
+
+
+def intake() -> None:
+    st.subheader("문의 접수")
+    st.selectbox("시연 문의 불러오기", sample_inquiries(), index=None, key="sample", on_change=pick_sample,
+                 format_func=lambda r: r["text"], placeholder="실제로 들어올 법한 문의 14건")
+    st.text_area("이용자 문의", key="text", height=120, placeholder="예: 확정일자는 어디 가서 받는 거예요?")
+    st.radio("함께 접수된 서류", (NO_CASE, WITH_CASE), key="attach",
+             help="서류 판독(OCR)은 이 화면에 연결하지 않았습니다. 가상 사례는 판독이 끝난 값이 들어 있는 시연용 자료입니다.")
+    if st.button("문의 접수", type="primary", width="stretch"):
+        text = st.session_state.get("text", "").strip()
+        if not text:
+            st.warning("문의 내용을 적어 주세요.")
+        else:
+            with st.spinner("분류하고 근거를 찾아 초안을 준비하는 중…"):
+                ticket = process(text, st.session_state.get("attach") == WITH_CASE)
+            store().save(ticket)
+            st.session_state["selected"] = ticket.id
+            st.rerun()
+
+    st.subheader("접수된 문의")
+    tickets = store().list()
+    if not tickets:
+        st.caption("아직 접수된 문의가 없습니다.")
+    waiting = [t for t in tickets if t.status == "검토 대기"]
+    done = [t for t in tickets if t.status != "검토 대기"]
+    for group, title in ((waiting, None), (done, "처리한 문의")):
+        if title and group:
+            st.caption(title)
+        for t in group:
+            with st.container(border=True):
+                marks = ([badge("먼저 확인", "red")] if t.priority else []) + [badge(t.route, ROUTE_COLOR[t.route])]
+                if t.status != "검토 대기":
+                    marks.append(badge(t.status, "gray"))
+                st.markdown(" ".join(marks))
+                label = t.text if len(t.text) <= 60 else t.text[:60] + "…"
+                if st.session_state.get("selected") == t.id:
+                    label = "▶ " + label
+                if st.button(label, key=f"open-{t.id}", width="stretch"):
+                    st.session_state["selected"] = t.id
+                    st.rerun()
+
+
+# ── 담당자 검토(오른쪽) ──────────────────────────────────────────────
+def act(ticket_id: str, action: str, **kwargs) -> None:
+    try:
+        store().act(ticket_id, action, actor=st.session_state.get("reviewer") or "담당자", **kwargs)
+    except ValueError as error:
+        st.session_state["flash"] = str(error)
+    st.rerun()
+
+
+def review() -> None:
+    st.subheader("담당자 검토")
+    selected = st.session_state.get("selected")
+    try:
+        t = store().get(selected) if selected else None
+    except KeyError:
+        t = None
+    if t is None:
+        st.caption("왼쪽에서 문의를 접수하거나 골라 주세요.")
+        return
+    if st.session_state.get("flash"):
+        st.error(st.session_state.pop("flash"))
+
+    st.markdown(f"**{t.text}**")
+    st.caption(f"{t.id}" + (f" · {t.case_id}" if t.case_id else "") + f" · {t.received_at.astimezone(KST):%Y-%m-%d %H:%M} 접수(한국 시간)"
+               f" · 상태: {t.status} — {STATUS_HELP.get(t.status, '')}")
+    st.markdown(f"분류 {who(t.category_by)} **{t.category}** — {t.category_reason}")
+    box = {QUICK: st.success, NEED_INFO: st.warning, EXPERT: st.error}[t.route]
+    box(f"**{t.route}** (규칙이 배정)\n\n" + "\n".join(f"- {r}" for r in t.route_reasons))
+
+    st.markdown(f"##### 회신 초안 &nbsp; {who(AI if t.draft_by.startswith(AI) else RULE)}"
+                + (" " + badge("담당자 수정", "green") if "담당자 수정" in t.draft_by else ""))
+    st.caption("초안을 쓴 주체가 '규칙'이면 정해 둔 틀에 값을 넣은 글이고, 'AI'이면 모델이 자료를 읽고 쓴 글입니다.")
+    editable = t.status == "검토 대기"
+    draft = st.text_area("회신 초안", t.draft, height=260, disabled=not editable, label_visibility="collapsed",
+                         key=f"draft-{t.id}-{len(t.steps)}")
+    if t.problems:
+        st.warning("자동 검사에 걸린 내용\n\n" + "\n".join(f"- {p}" for p in t.problems))
+    elif not t.draft.strip():
+        st.warning("초안이 없습니다. 담당자가 원문을 보고 직접 작성해야 합니다.")
+    else:
+        st.caption("자동 검사(인용 출처, 숫자, 전화번호, '안전·위험' 같은 단정 표현)에 걸린 내용이 없습니다. "
+                   "내용이 맞는지는 이 검사로 알 수 없으므로 아래 근거와 대조해 주세요.")
+
+    def allowed(action: str) -> bool:
+        return t.status in ACTIONS[action][1]
+
+    confirmed = True
+    if t.problems and editable:
+        confirmed = st.checkbox("걸린 내용을 확인했고, 이대로 승인해도 됩니다", key=f"confirm-{t.id}-{len(t.steps)}")
+    cols = st.columns(4)
+    if cols[0].button("고친 글 저장", disabled=not editable or draft.strip() == t.draft.strip(), width="stretch"):
+        act(t.id, "편집", draft=draft)
+    if cols[1].button("승인", type="primary", disabled=not allowed("승인") or draft.strip() != t.draft.strip() or not confirmed,
+                      width="stretch", help="고친 글이 있으면 먼저 저장해야 승인할 수 있습니다."):
+        act(t.id, "승인", note=f"자동 검사에 걸린 내용 {len(t.problems)}건을 확인하고 승인" if t.problems else "")
+    if cols[2].button("모의 발송", disabled=not allowed("발송"), width="stretch", help="승인한 건만 보낼 수 있습니다. 실제로 보내지 않습니다."):
+        act(t.id, "발송")
+    if cols[3].button("다시 열기", disabled=not allowed("다시 열기"), width="stretch"):
+        act(t.id, "다시 열기")
+    cols = st.columns(4)
+    if cols[0].button("보완 요청", disabled=not allowed("보완 요청"), width="stretch"):
+        act(t.id, "보완 요청", note="; ".join(t.missing))
+    if cols[1].button("이관", disabled=not allowed("이관"), width="stretch"):
+        act(t.id, "이관")
+    if cols[2].button("재처리", disabled=t.status == "발송(모의)", width="stretch", help="같은 문의를 처음부터 다시 처리합니다."):
+        with st.spinner("다시 처리하는 중…"):
+            new = process(t.text, t.case_id == CASE_LABEL)
+        store().reprocess(t.id, new, actor=st.session_state.get("reviewer") or "담당자")
+        st.rerun()
+
+    if t.missing:
+        st.markdown("##### 더 받아야 할 자료")
+        st.markdown("\n".join(f"- {m}" for m in t.missing))
+    if t.facts:
+        st.markdown(f"##### 서류에서 읽은 값 &nbsp; {who(RULE)}")
+        st.markdown("\n".join(f"- {f}" for f in t.facts))
+        st.caption("서류 판독 결과로 받은 값입니다. 이 화면에는 원본 이미지가 연결되어 있지 않으므로 승인 전에 원본과 대조해 주세요.")
+    if t.findings:
+        st.markdown(f"##### 점검 결과 &nbsp; {who(RULE)}")
+        st.dataframe([{"규칙": f["rule"], "항목": f["title"], "결과": f["status"], "내용": f["summary"]} for f in t.findings],
+                     hide_index=True, width="stretch")
+    if t.citations:
+        st.markdown("##### 근거")
+        kb = get_kb()
+        for c in t.citations:
+            chunk = kb.by_id.get(c["id"])
+            with st.expander(f"[{c['tier']}] {c['label']}"):
+                st.text(chunk.text if chunk else "지식베이스에서 이 조각을 찾지 못했습니다.")
+                if chunk and chunk.url:
+                    st.caption(chunk.url)
+    if t.contacts:
+        st.markdown("##### 함께 안내할 창구")
+        st.markdown("\n".join(f"- {c}" for c in t.contacts))
+
+    st.markdown("##### 검토 이력")
+    st.caption("시각은 한국 시간입니다. 각 단계 옆에 그 일을 한 주체를 적었습니다.")
+    for n, s in enumerate(t.steps, 1):
+        st.markdown(f"{n}. `{s.at.astimezone(KST):%H:%M:%S}` {who(s.actor)} **{s.action}**" + (f" — {s.note}" if s.note else ""))
+
+
+# ── 운영 현황 ────────────────────────────────────────────────────────
+def operations() -> None:
+    summary = store().summary()
+    total = sum(summary["status"].values())
+    cols = st.columns(4)
+    cols[0].metric("접수", total)
+    cols[1].metric("검토 대기", summary["status"].get("검토 대기", 0))
+    cols[2].metric("모의 발송", summary["status"].get("발송(모의)", 0))
+    cols[3].metric("전문 검토로 넘긴 건", summary["route"].get(EXPERT, 0))
+    left, right = st.columns(2)
+    left.markdown("##### 문의 종류별")
+    left.dataframe([{"종류": k, "건수": v} for k, v in summary["category"].items()], hide_index=True, width="stretch")
+    right.markdown("##### 배정별")
+    right.dataframe([{"배정": k, "건수": v} for k, v in summary["route"].items()], hide_index=True, width="stretch")
+
+    st.markdown("##### 모의 발송함")
+    outbox = store().outbox()
+    if not outbox:
+        st.caption("0건. 담당자가 승인하고 발송을 누른 회신만 여기에 쌓입니다.")
+    for t in outbox:
+        with st.expander(f"{t.id} · {t.text[:50]}"):
+            st.text(t.draft)
+            if t.contacts:
+                st.markdown("\n".join(f"- {c}" for c in t.contacts))
+
+    st.markdown("##### 지식베이스 보완 후보")
+    gaps = store().knowledge_gaps()
+    st.caption("자료에서 답할 근거를 찾지 못한 문의입니다. 어떤 자료를 더 넣을지 정할 때 봅니다.")
+    st.markdown("\n".join(f"- {g}" for g in gaps) if gaps else "없음")
+
+
+def roles() -> None:
+    st.markdown("""
+| 단계 | 들어오는 정보 | 누가 | 하는 일 |
+|---|---|---|---|
+| 접수 | 이용자 문의 글, 함께 올린 서류에서 읽은 값 | 규칙 | 접수 시각과 서류 유무를 기록 |
+| 분류 | 문의 글 | **AI** | 제도 질문 / 계약 점검 요청 / 서류 내용 확인 / 피해·긴급 / 범위 밖 중 하나로 나누고 이유를 한 문장으로 적음 |
+| 분류 보정 | 문의 글 | 규칙 | '경매', '사기', '연락이 안 돼요' 같은 낱말이 있으면 AI 분류와 상관없이 먼저 확인할 건으로 표시. AI를 못 쓰면 낱말 규칙으로 분류 |
+| 근거 조회 | 지식베이스(법령·가이드·사례 372조각), 서류에서 읽은 값 | 규칙 | 관련 자료 검색, 점검 규칙 R1~R10 계산 |
+| 초안 작성 | 찾은 자료 | 제도 질문은 **AI**, 나머지는 규칙(틀) | 제도 질문만 AI가 자료를 읽고 글을 씀. 금액·점검 결과는 계산한 값을 틀에 넣음 |
+| 초안 검사 | AI가 쓴 글 | 규칙 | 인용한 자료가 실제로 찾은 자료인지, 숫자·전화번호가 자료에 있는지, '안전·위험' 같은 단정이 없는지 확인. 걸리면 AI 글을 버리고 자료만 붙임 |
+| 배정 | 위 결과 전체 | 규칙 | 일반 회신 검토 / 자료 보완 / 전문 검토 중 하나로 넘기고 이유를 문장으로 적음 |
+| 검토·승인·발송 | 초안, 근거, 이력 | **담당자** | 초안을 고치고 승인. 승인하지 않은 글은 발송할 수 없음 |
+
+- AI가 하는 일은 **문의를 읽고 나누는 것**과 **자료를 읽고 풀어 쓰는 것** 두 가지입니다. 금액 계산과 '누구에게 넘길지'는 AI가 정하지 않습니다.
+- 확신도 같은 숫자는 보여 주지 않습니다. 모델이 내놓는 숫자는 맞을 가능성을 뜻하지 않기 때문에, 넘긴 이유를 문장으로 적습니다.
+- 발송은 실제로 이루어지지 않습니다. 발송함에 쌓기만 합니다.
+""")
+
+
+# ── 화면 ─────────────────────────────────────────────────────────────
+def main() -> None:
+    client, embed_query = model_tools()
+    head, mode = st.columns([3, 2])
+    head.title("임대차 문의 검토함")
+    if client is None:
+        mode.warning("AI 연결 안 됨 — OPENAI_API_KEY가 없어 분류는 낱말 규칙으로 하고, 제도 질문은 관련 자료만 붙입니다.")
+    else:
+        mode.info(f"AI 연결됨 — 분류·초안 모델 {CHAT_MODEL}, 검색은 낱말" + (" + 임베딩" if embed_query else "만 사용(임베딩 색인 없음)"))
+
+    with st.sidebar:
+        st.text_input("담당자 이름", "담당자", key="reviewer", help="검토 이력에 처리한 사람으로 기록됩니다.")
+        if st.button("시연 문의 14건 한꺼번에 접수", help="AI가 연결되어 있으면 모델을 14번 넘게 부릅니다."):
+            rows = sample_inquiries()
+            bar = st.progress(0.0, "처리하는 중…")
+            for n, row in enumerate(rows, 1):
+                store().save(process(row["text"], row["case"]))
+                bar.progress(n / len(rows), f"{n}/{len(rows)}")
+            st.rerun()
+        if st.button("검토함 비우기"):
+            store().clear()
+            st.session_state.pop("selected", None)
+            st.rerun()
+        st.caption("서류가 딸린 시연 문의는 지어낸 가상 사례를 씁니다. 실제 사람의 서류는 들어 있지 않습니다.")
+
+    tab_review, tab_ops, tab_roles = st.tabs(["문의 검토", "운영 현황", "누가 무엇을 하나"])
+    with tab_review:
+        left, right = st.columns([2, 3], gap="large")
+        with left:
+            intake()
+        with right:
+            review()
+    with tab_ops:
+        operations()
+    with tab_roles:
+        roles()
+
+
+main()

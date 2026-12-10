@@ -1,0 +1,14 @@
+# 원본 PDF와 임베딩은 저장소에 올리지 않는다
+app/data/knowledge/raw/
+app/data/knowledge/embeddings.npy
+app/data/knowledge/embedding_ids.json
+__pycache__/
+.env
+# 검토함 화면이 쓰는 로컬 DB
+app/data/inbox.sqlite
+# 한국부동산원 사례집 요약: 재사용 조건을 확인하기 전까지 올리지 않는다
+app/data/knowledge/manual/cases_reb.yaml
+app/data/knowledge/chunks/case-reb.jsonl
+# 묶음 파일과 로컬 산출물
+*.zip
+.pytest_cache/

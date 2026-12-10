@@ -1,0 +1,132 @@
+# 소액임차인 최우선변제 기준 연혁표 — 규칙 R7이 쓰는 숫자
+#
+# 출처: 주택임대차보호법 시행령 연혁(원본 07_주택임대차보호법_시행령_연혁_부칙.pdf, 판본 30개).
+#       현행 제10조(보증금 중 일정액의 범위)·제11조(우선변제를 받을 임차인의 범위), 2013년까지는 제3조·제4조.
+# 검증: python -m scripts.kb.verify_small_deposit  (이 표의 모든 금액을 원본 PDF의 해당 판 조문과 대조한다)
+#
+# 읽는 법
+#   - 금액이 바뀐 개정마다 부칙이 "이 영 시행 전에 임차주택에 대하여 담보물권을 취득한 자에 대하여는 종전의 규정"을
+#     적용한다고 정한다. 그래서 등기부 을구의 가장 앞선 담보물권(근저당권 등) 취득일이 속한 구간의 금액을 쓴다.
+#       from <= 담보물권 취득일 < 다음 구간의 from   (시행일 당일 취득은 새 기준)
+#   - 담보물권이 없으면 마지막(현행) 구간을 쓴다.
+#   - 경과조치는 1987년 개정부터 매번 부칙에 있으나 1990.2.19. 개정(제12930호)에만 없다(no_transition_clause).
+#   - tenant_max: 보증금이 이 금액 이하여야 소액임차인이다.  priority: 다른 담보물권자보다 먼저 받는 금액의 상한.
+#   - 모든 구간 공통: 최우선변제 합계는 주택가액의 2분의 1까지만 인정된다(현행 제10조제2항).
+#   - seongnam: 성남시가 속하는 tier의 key. 2001.9.15.부터는 '과밀억제권역', 그 전에는 특별시·직할시(광역시)가 아니므로 '기타의 지역'.
+#     주의) 성남시가 과밀억제권역이라는 근거는 현행 수도권정비계획법 시행령 별표 1(08번 문서)이다.
+#          2001~2017년 당시의 별표 1은 받은 자료에 없어 대조하지 못했다.
+#   - region은 원문 표기 그대로다(금액만 숫자로 바꿨다).
+
+house_value_cap: 0.5
+
+periods:
+  - from: "1984-06-14"
+    decree: 대통령령 제11441호
+    articles: [제3조]          # 이 판에는 임차인 범위 조가 따로 없어 소액보증금 범위가 곧 변제액이다
+    seongnam: other
+    tiers:
+      - {key: metro, region: 서울특별시 및 직할시, tenant_max: 3000000, priority: 3000000}
+      - {key: other, region: 기타의 지역, tenant_max: 2000000, priority: 2000000}
+
+  - from: "1987-12-01"
+    decree: 대통령령 제12283호
+    articles: [제3조]
+    seongnam: other
+    tiers:
+      - {key: metro, region: 서울특별시 및 직할시, tenant_max: 5000000, priority: 5000000}
+      - {key: other, region: 기타의 지역, tenant_max: 4000000, priority: 4000000}
+
+  - from: "1990-02-19"
+    decree: 대통령령 제12930호
+    articles: [제3조, 제4조]
+    no_transition_clause: true   # 이 개정의 부칙은 시행일만 있고 "종전의 규정" 경과조치가 없다. 1990.2.19. 앞뒤 담보물권은 사람이 확인해야 한다
+    seongnam: other
+    tiers:
+      - {key: metro, region: 서울특별시 및 직할시, tenant_max: 20000000, priority: 7000000}
+      - {key: other, region: 기타의 지역, tenant_max: 15000000, priority: 5000000}
+
+  - from: "1995-10-19"
+    decree: 대통령령 제14785호
+    articles: [제3조, 제4조]
+    seongnam: other
+    tiers:
+      - {key: metro, region: 특별시 및 광역시(군지역을 제외한다), tenant_max: 30000000, priority: 12000000}
+      - {key: other, region: 기타의 지역, tenant_max: 20000000, priority: 8000000}
+
+  - from: "2001-09-15"
+    decree: 대통령령 제17360호
+    articles: [제3조, 제4조]
+    seongnam: overcrowded
+    tiers:
+      - {key: overcrowded, region: 수도권정비계획법에 의한 수도권중 과밀억제권역, tenant_max: 40000000, priority: 16000000}
+      - {key: metro, region: 광역시(군지역과 인천광역시지역을 제외한다), tenant_max: 35000000, priority: 14000000}
+      - {key: other, region: 그밖의 지역, tenant_max: 30000000, priority: 12000000}
+
+  - from: "2008-08-21"
+    decree: 대통령령 제20971호
+    articles: [제3조, 제4조]
+    seongnam: overcrowded
+    tiers:
+      - {key: overcrowded, region: 「수도권정비계획법」에 따른 수도권 중 과밀억제권역, tenant_max: 60000000, priority: 20000000}
+      - {key: metro, region: 광역시(군지역과 인천광역시지역은 제외한다), tenant_max: 50000000, priority: 17000000}
+      - {key: other, region: 그 밖의 지역, tenant_max: 40000000, priority: 14000000}
+
+  - from: "2010-07-26"
+    decree: 대통령령 제22284호
+    articles: [제3조, 제4조]
+    seongnam: overcrowded
+    tiers:
+      - {key: seoul, region: 서울특별시, tenant_max: 75000000, priority: 25000000}
+      - {key: overcrowded, region: 「수도권정비계획법」에 따른 과밀억제권역(서울특별시는 제외한다), tenant_max: 65000000, priority: 22000000}
+      - {key: metro, region: "광역시(「수도권정비계획법」에 따른 과밀억제권역에 포함된 지역과 군지역은 제외한다), 안산시, 용인시, 김포시 및 광주시", tenant_max: 55000000, priority: 19000000}
+      - {key: other, region: 그 밖의 지역, tenant_max: 40000000, priority: 14000000}
+
+  - from: "2014-01-01"
+    decree: 대통령령 제25035호
+    articles: [제10조, 제11조]
+    seongnam: overcrowded
+    tiers:
+      - {key: seoul, region: 서울특별시, tenant_max: 95000000, priority: 32000000}
+      - {key: overcrowded, region: 「수도권정비계획법」에 따른 과밀억제권역(서울특별시는 제외한다), tenant_max: 80000000, priority: 27000000}
+      - {key: metro, region: "광역시(「수도권정비계획법」에 따른 과밀억제권역에 포함된 지역과 군지역은 제외한다), 안산시, 용인시, 김포시 및 광주시", tenant_max: 60000000, priority: 20000000}
+      - {key: other, region: 그 밖의 지역, tenant_max: 45000000, priority: 15000000}
+
+  - from: "2016-03-31"
+    decree: 대통령령 제27078호
+    articles: [제10조, 제11조]
+    seongnam: overcrowded
+    tiers:
+      - {key: seoul, region: 서울특별시, tenant_max: 100000000, priority: 34000000}
+      - {key: overcrowded, region: 「수도권정비계획법」에 따른 과밀억제권역(서울특별시는 제외한다), tenant_max: 80000000, priority: 27000000}
+      - {key: metro, region: "광역시(「수도권정비계획법」에 따른 과밀억제권역에 포함된 지역과 군지역은 제외한다), 세종특별자치시, 안산시, 용인시, 김포시 및 광주시", tenant_max: 60000000, priority: 20000000}
+      - {key: other, region: 그 밖의 지역, tenant_max: 50000000, priority: 17000000}
+
+  - from: "2018-09-18"
+    decree: 대통령령 제29162호
+    articles: [제10조, 제11조]
+    seongnam: overcrowded
+    tiers:
+      - {key: seoul, region: 서울특별시, tenant_max: 110000000, priority: 37000000}
+      - {key: overcrowded, region: "「수도권정비계획법」에 따른 과밀억제권역(서울특별시는 제외한다), 세종특별자치시, 용인시 및 화성시", tenant_max: 100000000, priority: 34000000}
+      - {key: metro, region: "광역시(「수도권정비계획법」에 따른 과밀억제권역에 포함된 지역과 군지역은 제외한다), 안산시, 김포시, 광주시 및 파주시", tenant_max: 60000000, priority: 20000000}
+      - {key: other, region: 그 밖의 지역, tenant_max: 50000000, priority: 17000000}
+
+  - from: "2021-05-11"
+    decree: 대통령령 제31673호
+    articles: [제10조, 제11조]
+    seongnam: overcrowded
+    tiers:
+      - {key: seoul, region: 서울특별시, tenant_max: 150000000, priority: 50000000}
+      - {key: overcrowded, region: "「수도권정비계획법」에 따른 과밀억제권역(서울특별시는 제외한다), 세종특별자치시, 용인시, 화성시 및 김포시", tenant_max: 130000000, priority: 43000000}
+      - {key: metro, region: "광역시(「수도권정비계획법」에 따른 과밀억제권역에 포함된 지역과 군지역은 제외한다), 안산시, 광주시, 파주시, 이천시 및 평택시", tenant_max: 70000000, priority: 23000000}
+      - {key: other, region: 그 밖의 지역, tenant_max: 60000000, priority: 20000000}
+
+  - from: "2023-02-21"
+    decree: 대통령령 제33254호
+    articles: [제10조, 제11조]
+    seongnam: overcrowded
+    tiers:
+      - {key: seoul, region: 서울특별시, tenant_max: 165000000, priority: 55000000}
+      - {key: overcrowded, region: "「수도권정비계획법」에 따른 과밀억제권역(서울특별시는 제외한다), 세종특별자치시, 용인시, 화성시 및 김포시", tenant_max: 145000000, priority: 48000000}
+      - {key: metro, region: "광역시(「수도권정비계획법」에 따른 과밀억제권역에 포함된 지역과 군지역은 제외한다), 안산시, 광주시, 파주시, 이천시 및 평택시", tenant_max: 85000000, priority: 28000000}
+      - {key: other, region: 그 밖의 지역, tenant_max: 75000000, priority: 25000000}

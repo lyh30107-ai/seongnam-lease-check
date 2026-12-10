@@ -1,0 +1,119 @@
+# 규칙 엔진 판정 ↔ 설명 근거 조각.
+# 설명 모듈(F5)은 검색을 하지 않고 이 표에서 조각을 꺼낸다(retrieve.by_rules).
+# 앞에 적은 조각일수록 먼저 보여 준다. 문서를 추가하면 여기에 id를 더한다.
+# 세 묶음(rules / blind_spots / housing_types)의 키는 서로 겹치면 안 된다.
+
+rules:
+  R1:   # 임대인 = 등기부 소유자
+    - checklist-05
+    - reg-act-48            # 갑구의 권리자 기록, 2인 이상이면 지분 기록
+    - broker-act-25-2       # 중개사의 신분 확인
+    - civil-114             # 대리인이 계약하러 나온 경우: 권한 안에서 한 계약만 본인에게 효력
+    - civil-265             # 공유 주택: 임대는 지분 과반수로 결정
+  R2:   # 주소 일치
+    - reg-act-40            # 건물 표제부: 소재, 지번, 건물명칭 및 번호
+    - reg-rule-14           # 집합건물: 1동 표제부와 전유부분 표제부(건물번호)
+    - broker-decree-22      # 거래계약서 필수 기재사항: 물건의 표시
+  R3:   # 선순위 채권 비율
+    - checklist-02
+    - checklist-03
+    - contract-term-1
+    - law-act-3-2.1
+    - reg-act-75            # 근저당권은 채권의 최고액을 등기한다
+    - reg-act-4             # 권리의 순위: 같은 구는 순위번호, 다른 구는 접수번호
+    - civil-357             # 근저당: 채무의 최고액만 정한다(이자 포함)
+    - hug-guide-cond-1      # HUG 기준: 보증금+선순위채권 ≤ 주택가격의 90%, 선순위채권 ≤ 60%
+  R4:   # 갑구 권리 제한 (압류·가압류·가처분·경매·신탁)
+    - checklist-03
+    - reg-rule-139-4        # 신탁등기에 붙는 주의사항 문구
+    - reg-act-94            # 가처분등기 이후의 등기는 말소될 수 있음
+    - reg-act-91            # 가등기에 의한 본등기의 순위
+    - hug-guide-cond-1      # 갑구 권리침해사항이 있으면 보증 가입 불가
+    - broker-form-2         # 신탁등기: 중개사가 신탁원부를 제시하고 설명해야 함
+    - regcert-attach        # 신탁원부는 신청해야 함께 발급됨
+  R5:   # 주거용 건물 여부
+    - checklist-01
+    - law-act-2
+    - bldg-use-list
+    - broker-form-1         # 확인·설명서의 건축물대장상 용도 / 실제 용도 칸
+    - hug-guide-target      # 근린생활시설 등은 보증대상 주택이 아님
+  R6:   # 중개사무소 등록
+    - checklist-06
+    - broker-act-9          # 중개업을 하려면 등록관청에 개설등록
+    - broker-rule-10        # 사무소에 게시해야 하는 것(등록증 원본, 자격증 원본, 보증 서류)
+    - broker-act-30         # 손해배상책임 보장(보증보험·공제)
+    - contract-art-13
+    - broker-form-15        # 등록번호 기재, 서명·날인, 손해배상책임 보장 증명서류
+    - broker-form-14        # 중개보조원 신분 고지
+  R7:   # 최우선변제 대상 여부
+    - law-act-8
+    - law-decree-10
+    - law-decree-11
+    - area-overcrowded
+    - law-decree-add-33254
+    - broker-form-4         # 선순위 담보물권 설정 당시 기준으로 본다는 안내
+    - sd-hist-basis         # 기준 금액은 가장 앞선 담보물권 취득일의 시행령을 따른다 (정리본)
+    - sd-hist-seongnam      # 성남시 기간별 금액표 (정리본)
+  R8:   # 보증보험 가입 가능성 참고 (주택 유형별 주택가격 산정기준은 housing_types에서 꺼낸다)
+    - checklist-12
+    - hug-guide-limit
+    - hug-guide-cond-1
+    - hug-guide-cond-2
+    - hug-guide-deadline
+    - hug-guide-pre           # 계약 전에 가입 가능 여부를 미리 확인하는 제도
+  R9:   # 매물 광고와 계약서 불일치
+    - broker-act-18-2       # 부당한 표시·광고 금지
+    - broker-decree-17-2    # 광고에 명시해야 하는 사항(가격, 관리비 등)
+    - broker-act-26         # 거래내용을 거짓으로 적거나 계약서를 둘 이상 작성 금지
+    - broker-act-47-2       # 신고센터
+  R10:  # 필수 항목·특약 누락
+    - contract-art-1
+    - contract-term-1
+    - contract-term-2
+    - contract-note-1
+    - checklist-07
+    - broker-form-6         # 관리비 금액·비목·부과방식
+    - broker-decree-22      # 거래계약서 필수 기재사항
+
+# 공공데이터로 알 수 없어 항상 함께 안내하는 사각지대
+blind_spots:
+  multi_household_deposits:   # 다가구주택의 다른 세입자 보증금
+    - checklist-03
+    - law-act-3-6
+    - law-decree-6
+    - broker-form-4
+    - broker-act-25-3
+    - hug-guide-cond-2
+  landlord_tax_arrears:       # 임대인 세금 체납
+    - checklist-04
+    - law-act-3-7
+    - contract-term-2
+    - broker-form-4
+    - broker-act-25-3
+  stale_registry_copy:        # 발급일이 오래된 등기부
+    - checklist-08
+    - checklist-10
+    - regcert-pending
+    - regcert-view
+    - reg-act-6             # 등기는 접수한 때부터 효력 발생
+
+# 건축물대장 주용도·주택 유형에 따라 R5·R8 설명에 덧붙이는 조각
+housing_types:
+  apartment:          # 아파트
+    - bldg-use-2
+    - hug-guide-price-apt
+  officetel:          # 오피스텔 (건축법상 업무시설)
+    - bldg-use-14
+    - hug-guide-target
+    - hug-guide-price-apt
+  row_multiplex:      # 연립·다세대주택
+    - bldg-use-2
+    - hug-guide-price-villa
+  detached_multi:     # 단독·다중·다가구주택
+    - bldg-use-1
+    - hug-guide-price-house
+  non_residential:    # 근린생활시설(고시원 포함)·숙박시설 등 주택이 아닌 용도
+    - bldg-use-list
+    - bldg-use-4-geo
+    - bldg-use-15
+    - hug-guide-target

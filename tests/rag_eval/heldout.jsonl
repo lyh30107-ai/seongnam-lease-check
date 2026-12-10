@@ -1,0 +1,35 @@
+{"q": "집주인이 바뀌면 제 계약은 어떻게 돼요?", "expect": ["law-act-3", "term-daehangnyeok"], "refuse": false}
+{"q": "살던 집이 경매로 넘어가면 보증금은 받을 수 있어요?", "expect": ["law-act-3-2.1", "law-act-8", "term-priority-repayment", "term-top-priority", "law-act-3-5"], "refuse": false}
+{"q": "계약 끝나기 몇 달 전에 연장하겠다고 말해야 돼요?", "expect": ["law-act-6", "law-act-6-3.1", "term-implied-renewal", "term-renewal-right", "contract-note-4", "contract-note-5", "contract-art-8"], "refuse": false}
+{"q": "보증금을 올려달라는데 얼마까지 올릴 수 있어요?", "expect": ["law-act-7", "law-decree-8", "term-rent-increase-cap", "case-reb-01", "contract-note-3"], "refuse": false}
+{"q": "전세를 월세로 돌리자는데 월세는 어떻게 계산해요?", "expect": ["law-act-7-2", "law-decree-9", "term-conversion-rate"], "refuse": false}
+{"q": "부동산에서 주는 확인설명서는 뭐예요?", "expect": ["broker-act-25", "term-explanation-form", "contract-art-13", "broker-act-25-3"], "refuse": false}
+{"q": "복비는 얼마까지 받을 수 있는 거예요?", "expect": ["broker-act-32", "contract-art-12"], "refuse": false}
+{"q": "이사한 날 주민센터 가서 뭘 해야 해요?", "expect": ["checklist-11", "law-act-3", "term-move-in-report", "contract-note-1", "term-hwakjeongilja"], "refuse": false}
+{"q": "집주인이 세금 안 낸 게 있는지 알 수 있나요?", "expect": ["checklist-04", "law-act-3-7", "term-tax-arrears", "contract-head"], "refuse": false}
+{"q": "신탁회사 이름이 등기부에 있는데 계약해도 되는 건가요?", "expect": ["term-trust", "reg-rule-139-4", "broker-form-2", "regcert-attach"], "refuse": false}
+{"q": "보증보험은 이사하고 언제까지 들어야 해요?", "expect": ["hug-guide-deadline", "checklist-12", "term-deposit-guarantee"], "refuse": false}
+{"q": "계약금 넣었는데 마음이 바뀌면 돌려받을 수 있어요?", "expect": ["civil-565", "term-haeyakgeum", "contract-art-5"], "refuse": false}
+{"q": "제가 사는 방을 친구한테 다시 빌려줘도 되나요?", "expect": ["civil-629", "civil-630"], "refuse": false}
+{"q": "월세 계약도 구청에 신고해야 하나요?", "expect": ["report-act-6-2", "term-lease-report", "checklist-09", "contract-note-2"], "refuse": false}
+{"q": "확정일자는 어디 가서 받는 거예요?", "expect": ["law-act-3-6", "term-hwakjeongilja", "checklist-11", "contract-note-1"], "refuse": false}
+{"q": "원룸 건물 전체가 한 사람 소유면 뭘 더 봐야 하나요?", "expect": ["term-dagagu", "checklist-03", "hug-guide-cond-2", "law-act-3-6"], "refuse": false}
+{"q": "집주인 대신 아들이 계약하러 나왔어요", "expect": ["checklist-05", "civil-114", "broker-act-25-2"], "refuse": false}
+{"q": "부부 공동명의 집인데 남편하고만 계약서 써도 돼요?", "expect": ["civil-265", "reg-act-48", "checklist-05"], "refuse": false}
+{"q": "중개사 실수로 손해를 봤는데 보상받을 방법이 있나요?", "expect": ["broker-act-30", "term-broker-guarantee", "checklist-06"], "refuse": false}
+{"q": "이사를 가야 하는데 보증금을 아직 못 받았어요. 짐 빼도 돼요?", "expect": ["law-act-3-3.1", "term-lease-registration-order", "civil-536", "case-reb-05", "case-klac-07"], "refuse": false}
+{"q": "1년만 살기로 계약했는데 더 살 수 있나요?", "expect": ["law-act-4", "case-reb-02", "contract-art-2"], "refuse": false}
+{"q": "집에 물이 새는데 집주인이 모른 척해요", "expect": ["civil-623", "term-repair-duty", "case-klac-02", "case-klac-01", "case-klac-04", "contract-art-4", "case-klac-09"], "refuse": false}
+{"q": "매매가랑 전세가가 거의 같은 집은 왜 조심하라고 해요?", "expect": ["term-jeonse-ratio", "checklist-02"], "refuse": false}
+{"q": "등기부등본 가짜인지 확인하는 방법 있어요?", "expect": ["regcert-verify"], "refuse": false}
+{"q": "집주인이 계약 연장 안 해준다는데 거절할 수 있는 이유가 정해져 있나요?", "expect": ["law-act-6-3.1", "term-renewal-right", "contract-art-8", "contract-note-5"], "refuse": false}
+{"q": "넷플릭스 추천 좀 해줘", "expect": [], "refuse": true}
+{"q": "이력서 자기소개서 첨삭해줘", "expect": [], "refuse": true}
+{"q": "성남에서 서울 가는 버스 몇 번이에요?", "expect": [], "refuse": true}
+{"q": "아파트 청약 가점 계산해줘", "expect": [], "refuse": true}
+{"q": "전세대출 금리 제일 싼 은행 어디예요?", "expect": [], "refuse": true}
+{"q": "연말정산 월세 세액공제 얼마 받아요?", "expect": [], "refuse": true}
+{"q": "이사업체 추천해줘", "expect": [], "refuse": true}
+{"q": "상가 권리금 돌려받을 수 있나요?", "expect": [], "refuse": true}
+{"q": "집 살 때 취득세 얼마예요?", "expect": [], "refuse": true}
+{"q": "헬스장 환불 규정 알려줘", "expect": [], "refuse": true}

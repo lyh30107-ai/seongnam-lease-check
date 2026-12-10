@@ -1,0 +1,38 @@
+{
+  "_comment": "가상의 사례다(실제 사람·주소·사무소가 아니다). 규칙 엔진 입력 형식의 예시이자 테스트 자료.",
+  "contract": {
+    "landlords": ["김임대"],
+    "address": {"road": "경기도 성남시 수정구 가상로 12", "lot": "경기도 성남시 수정구 가상동 100-1", "ho": "302호"},
+    "deposit": 180000000,
+    "monthly_rent": 0,
+    "maintenance_fee": 50000,
+    "balance_date": "2026-12-28",
+    "start_date": "2026-12-28",
+    "end_date": "2028-12-27",
+    "special_terms": [
+      "임차인은 2026년 12월 28일까지 전입신고와 확정일자를 받기로 하고, 임대인은 그 다음날까지 임차주택에 저당권 등 담보권을 설정할 수 없다.",
+      "반려동물은 임대인과 협의 후 키울 수 있다."
+    ],
+    "broker": {"registration_no": "41131-2020-00000", "office_name": "가상 공인중개사사무소", "representative": "박중개"}
+  },
+  "registry": {
+    "owners": [{"name": "김임대"}],
+    "address": {"lot": "경기도 성남시 수정구 가상동 100-1", "ho": "제3층 제302호"},
+    "issued": "2026-12-05",
+    "entries": [
+      {"section": "갑구", "kind": "압류", "received": "2019-03-04", "holder": "성남시", "cancelled": true},
+      {"section": "을구", "kind": "근저당권설정", "received": "2021-06-10", "amount": 60000000, "holder": "가상은행", "rank": "1"}
+    ]
+  },
+  "ledger": {
+    "address": {"road": "경기 성남시 수정구 가상로 12", "ho": "302"},
+    "main_use": "공동주택(다세대주택)",
+    "violation": false
+  },
+  "broker_lookup": {"found": true, "office_name": "가상공인중개사사무소", "representative": "박중개", "status": "영업중"},
+  "market_price": 280000000,
+  "market_price_basis": "같은 건물 비슷한 면적의 최근 1년 매매 실거래 2건 평균(가상의 값)",
+  "official_price": 170000000,
+  "listing": {"deposit": 180000000, "monthly_rent": 0, "maintenance_fee": 30000},
+  "today": "2026-12-10"
+}

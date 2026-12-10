@@ -1,0 +1,8 @@
+pdfplumber
+kiwipiepy
+rank_bm25
+numpy
+pyyaml
+openai
+pytest
+streamlit>=1.50

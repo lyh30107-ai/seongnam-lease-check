@@ -1,0 +1,230 @@
+# 용어 사전 — 점검 결과 화면의 낱말 풀이와 챗봇 답변에 쓴다.
+# plain: 서비스가 쓴 쉬운 풀이(법령 원문이 아니다). 반드시 basis의 조각이 뒷받침하는 범위에서만 쓴다.
+# basis: 풀이의 근거가 되는 지식베이스 조각 id. 빌드할 때 없는 id가 있으면 실패한다.
+# defined: false 는 받은 문서에 뜻풀이가 없어 일반적인 뜻으로 적은 용어(화면에 그 사실이 같이 나간다).
+# aka: 같은 뜻으로 쓰는 말, 사용자가 검색할 말.
+# 빌드하면 조각 term-<key>가 만들어진다(scripts/kb/build_chunks.py, parser: glossary).
+
+terms:
+  - key: registry-cert
+    term: 등기사항증명서(등기부등본)
+    aka: [등기부등본, 등기부, 등본]
+    plain: 그 집의 주소·면적, 소유자, 근저당 같은 권리관계가 적힌 공적 기록을 뗀 문서. 표제부·갑구·을구로 나뉜다. 계약 전, 계약 당일, 잔금 전에 새로 떼어 본다.
+    basis: [reg-act-15, regcert-types, checklist-03, checklist-08]
+
+  - key: pyojebu
+    term: 표제부
+    aka: [표제부 뜻]
+    plain: 등기부에서 부동산 자체를 적는 부분. 소재지번, 건물 명칭과 번호, 구조와 면적이 나온다. 계약서 주소와 맞는지 볼 때 쓴다.
+    basis: [reg-act-15, reg-act-40]
+
+  - key: gapgu
+    term: 갑구
+    aka: [갑구 뜻, 등기부 갑구]
+    plain: 등기부에서 소유권에 관한 사항을 적는 부분. 지금 소유자가 누구인지, 압류·가압류·가처분·가등기·신탁처럼 소유권을 제한하는 기록이 있는지 본다.
+    basis: [reg-act-15, reg-act-48, checklist-03]
+
+  - key: eulgu
+    term: 을구
+    aka: [을구 뜻, 등기부 을구]
+    plain: 등기부에서 소유권 외의 권리를 적는 부분. 근저당권, 전세권, 임차권 등이 나온다. 내 보증금보다 먼저 변제받는 빚이 얼마인지 볼 때 쓴다.
+    basis: [reg-act-15, reg-act-75, reg-act-72]
+
+  - key: geunjeodang
+    term: 근저당권
+    aka: [근저당, 저당권, 담보대출, 집에 잡힌 대출]
+    plain: 집을 담보로 돈을 빌릴 때 설정하는 권리. 빌린 금액이 아니라 담보할 채무의 최고액만 정해 등기한다. 집이 경매되면 근저당권자가 그 한도까지 먼저 받아 간다.
+    basis: [civil-357, civil-356, reg-act-75]
+
+  - key: max-claim
+    term: 채권최고액
+    aka: [최고액, 근저당 금액]
+    plain: 근저당권으로 담보되는 한도 금액. 등기부 을구에 적힌다. 이자도 이 금액 안에 들어가는 것으로 보며, 실제 남은 빚과는 다를 수 있다.
+    basis: [civil-357, reg-act-75]
+
+  - key: senior-claims
+    term: 선순위 권리
+    aka: [선순위 채권, 선순위, 순위]
+    plain: 내 보증금보다 먼저 변제받는 권리. 같은 구에서는 순위번호, 다른 구 사이에서는 접수번호가 빠른 쪽이 앞선다. 선순위 금액과 내 보증금을 더한 값이 집값에 가까우면 보증금을 다 돌려받지 못할 수 있다.
+    basis: [reg-act-4, checklist-03, hug-guide-cond-1]
+
+  - key: seizure
+    term: 압류·가압류
+    aka: [압류, 가압류]
+    defined: false
+    plain: 압류는 세금 체납이나 강제집행 때문에, 가압류는 돈 받을 사람이 재판 전에 미리 신청해서 그 집을 마음대로 처분하지 못하게 묶어 둔 기록이다. 갑구에 있으면 계약 전에 반드시 사유를 확인한다.
+    basis: [checklist-03, hug-guide-cond-1]
+
+  - key: gacheobun
+    term: 가처분
+    aka: [처분금지가처분]
+    plain: 소유권 등을 두고 다툼이 있어 법원이 처분을 금지해 둔 기록. 가처분을 건 사람이 이기면 그 뒤에 된 등기는 말소될 수 있다.
+    basis: [reg-act-94, checklist-03]
+
+  - key: gadeunggi
+    term: 가등기
+    aka: [소유권이전청구권 가등기]
+    plain: 나중에 할 본등기의 순위를 미리 잡아 두는 등기. 본등기가 되면 그 순위는 가등기한 때로 올라간다.
+    basis: [reg-act-88, reg-act-91, reg-act-92]
+
+  - key: trust
+    term: 신탁등기
+    aka: [신탁, 신탁 부동산, 신탁원부, 수탁자]
+    plain: 집의 소유권이 신탁회사 같은 수탁자에게 넘어가 있다는 기록. 누가 임대할 권한을 갖는지는 등기부만으로 알 수 없어 신탁원부를 따로 떼어 확인해야 한다.
+    basis: [reg-act-81, reg-rule-139-4, regcert-attach]
+
+  - key: daehangnyeok
+    term: 대항력
+    aka: [대항력 뜻, 대항요건]
+    plain: 집주인이 바뀌어도 새 주인에게 "계약 기간까지 살고 보증금을 돌려받겠다"고 주장할 수 있는 힘. 집을 인도받고 주민등록(전입신고)을 마치면 그 다음 날부터 생긴다.
+    basis: [law-act-3]
+
+  - key: hwakjeongilja
+    term: 확정일자
+    aka: [확정일자 뜻, 확정일자 받기]
+    plain: 임대차계약서에 받는 날짜 확인. 대항요건(인도+전입신고)과 확정일자를 갖추면 집이 경매·공매될 때 나보다 늦은 권리자보다 먼저 보증금을 변제받을 수 있다.
+    basis: [law-act-3-2.1, law-act-3-6, checklist-11]
+
+  - key: priority-repayment
+    term: 우선변제권
+    aka: [우선변제]
+    plain: 집이 경매·공매로 팔릴 때 후순위 권리자나 다른 채권자보다 먼저 보증금을 받을 권리. 대항요건과 확정일자가 모두 있어야 한다.
+    basis: [law-act-3-2.1]
+
+  - key: top-priority
+    term: 최우선변제(소액임차인)
+    aka: [최우선변제, 소액임차인, 소액보증금, 최우선변제금]
+    plain: 보증금이 일정 금액 이하인 임차인이 보증금 중 일정액을 다른 담보권자보다도 먼저 받는 제도. 경매신청 등기 전에 대항요건을 갖춰야 한다. 금액 기준은 지역과, 그 집에 가장 먼저 설정된 담보물권의 취득일에 따라 달라진다.
+    basis: [law-act-8, law-decree-10, law-decree-11, sd-hist-basis, area-overcrowded]
+
+  - key: move-in-report
+    term: 전입신고
+    aka: [주민등록 이전, 전입]
+    plain: 이사한 집으로 주민등록을 옮기는 신고. 전입신고를 한 때에 주민등록이 된 것으로 보며, 대항력의 요건이다.
+    basis: [law-act-3, checklist-11]
+
+  - key: lease-registration-order
+    term: 임차권등기명령
+    aka: [임차권등기, 이사 가야 하는데 보증금 못 받음]
+    plain: 임대차가 끝났는데 보증금을 돌려받지 못한 임차인이 법원에 신청하는 등기. 등기가 되면 이사를 가도 대항력과 우선변제권이 유지된다.
+    basis: [law-act-3-3.1, law-act-3-3.2]
+
+  - key: jeonsegwon
+    term: 전세권
+    aka: [전세권 설정, 전세권 등기]
+    plain: 전세금을 내고 남의 부동산을 쓰는 권리를 등기부에 올린 것. 후순위 권리자보다 전세금을 먼저 변제받고, 전세금을 못 받으면 경매를 청구할 수 있다. 전입신고·확정일자로 얻는 보호와는 다른 제도다.
+    basis: [civil-303, civil-318, reg-act-72]
+
+  - key: deposit-guarantee
+    term: 전세보증금반환보증
+    aka: [보증보험, 전세보증보험, 반환보증, HUG 보증]
+    plain: 계약이 끝났는데 집주인이 보증금을 돌려주지 않을 때 보증기관이 대신 지급하는 상품. 집값 대비 보증금·선순위 채권 비율 등 가입 조건이 있어 계약 전에 가입 가능 여부를 확인하는 것이 좋다.
+    basis: [checklist-12, hug-guide-limit, hug-guide-cond-1, hug-guide-deadline]
+
+  - key: jeonse-ratio
+    term: 전세가율
+    aka: [전세가율 뜻, 깡통전세]
+    plain: 집값에 대한 전세보증금의 비율. 높을수록 집값이 조금만 내려도 보증금을 다 돌려받기 어렵다. HUG 보증은 주택가격에 전세가율 90%를 곱한 금액에서 선순위 채권 등을 뺀 금액을 한도로 본다.
+    basis: [checklist-02, hug-guide-limit]
+
+  - key: official-price
+    term: 공시가격
+    aka: [공동주택가격, 공동주택 공시가격, 개별주택가격]
+    plain: 정부가 해마다 공시하는 주택 가격. 시세가 없는 연립·다세대주택은 보증 심사에서 공동주택가격의 140%를 주택가격으로 쓴다.
+    basis: [hug-guide-price-villa, hug-guide-price-apt]
+
+  - key: dagagu
+    term: 다가구주택·다세대주택
+    aka: [다가구, 다세대, 빌라, 원룸 건물]
+    plain: 다가구주택은 여러 가구가 살아도 건축법상 단독주택이고, 다세대주택은 공동주택이다. 다가구주택은 한 건물에 다른 세입자들이 있어 그 보증금까지 함께 확인해야 한다.
+    basis: [bldg-use-1, bldg-use-2, hug-guide-cond-2, checklist-03]
+
+  - key: geunsaeng
+    term: 근린생활시설
+    aka: [근생, 근생빌라, 고시원, 주택이 아닌 건물]
+    plain: 건축물대장의 용도가 주택이 아니라 가게·사무소·고시원 같은 시설인 건물. 실제로 주거로 쓰더라도 대출·보증 가입에서 주택과 다르게 취급될 수 있어 건축물대장의 용도를 확인한다.
+    basis: [bldg-use-list, bldg-use-4-geo, hug-guide-target, checklist-01]
+
+  - key: overcrowded-area
+    term: 과밀억제권역
+    aka: [성남시 권역]
+    plain: 수도권정비계획법 시행령이 정한 수도권의 한 권역. 성남시가 여기에 들어가며, 소액임차인 보증금 범위와 최우선변제 금액을 정하는 지역 구분에 쓰인다.
+    basis: [area-overcrowded, law-decree-11, law-decree-10]
+
+  - key: implied-renewal
+    term: 묵시적 갱신
+    aka: [자동 연장, 자동 갱신, 묵시의 갱신]
+    plain: 임대인이 기간이 끝나기 6개월 전부터 2개월 전까지 갱신 거절 등을 알리지 않고, 임차인도 2개월 전까지 알리지 않으면 같은 조건으로 다시 계약한 것으로 보는 것. 이때 기간은 2년으로 보지만 임차인은 언제든 해지를 통지할 수 있고 3개월 뒤 효력이 생긴다.
+    basis: [law-act-6, law-act-6-2]
+
+  - key: renewal-right
+    term: 계약갱신요구권
+    aka: [갱신청구권, 계약갱신청구권, 2+2]
+    plain: 임차인이 기간이 끝나기 6개월 전부터 2개월 전까지 계약을 한 번 더 연장해 달라고 요구할 수 있는 권리. 임대인은 법이 정한 사유 없이는 거절하지 못한다. 한 번만 쓸 수 있고 갱신되면 2년으로 본다.
+    basis: [law-act-6-3.1, law-act-6-3.2]
+
+  - key: rent-increase-cap
+    term: 차임 증액 상한(5%)
+    aka: [5% 상한, 월세 인상 한도, 보증금 인상 한도, 전월세상한제]
+    plain: 계약 중이나 갱신할 때 보증금·월세를 올려 달라는 청구는 약정한 금액의 20분의 1(5%)을 넘지 못한다. 증액이 있은 뒤 1년 안에는 다시 올릴 수 없다.
+    basis: [law-act-7]
+
+  - key: conversion-rate
+    term: 전월세전환율
+    aka: [월차임 전환, 보증금을 월세로 바꿀 때]
+    plain: 보증금의 전부나 일부를 월세로 바꿀 때 적용하는 비율의 상한. 법과 시행령이 정한 비율을 넘는 월세는 받을 수 없다.
+    basis: [law-act-7-2, law-act-10-2]
+
+  - key: lease-report
+    term: 주택 임대차 계약 신고(전월세 신고)
+    aka: [전월세 신고, 임대차 신고, 전월세신고제]
+    plain: 보증금 6천만원 또는 월세 30만원을 넘는 주택 임대차 계약을 계약일부터 30일 안에 신고하는 제도. 전입신고를 하면 신고한 것으로 보고, 계약서를 내고 신고하면 확정일자도 받은 것으로 본다.
+    basis: [report-act-6-2, report-decree-4-3, report-act-6-5, checklist-09]
+
+  - key: haeyakgeum
+    term: 해약금(계약금)
+    aka: [계약금, 계약금 포기, 배액 상환]
+    plain: 다른 약속이 없으면, 한쪽이 이행에 착수하기 전까지 계약금을 낸 쪽은 계약금을 포기하고, 받은 쪽은 그 두 배를 돌려주고 계약을 해제할 수 있다. 매매에 관한 규정이지만 임대차 같은 유상계약에도 준용된다.
+    basis: [civil-565, civil-567]
+
+  - key: agent
+    term: 대리인 계약
+    aka: [대리인, 위임장, 인감증명서]
+    plain: 집주인 대신 다른 사람이 계약하러 나온 경우. 대리인이 권한 안에서 한 계약만 집주인에게 효력이 있으므로 위임장 등으로 권한을 확인한다.
+    basis: [civil-114, civil-130, checklist-05]
+
+  - key: tax-arrears
+    term: 납세증명(미납 국세·지방세)
+    aka: [세금 체납, 국세 완납증명, 납세증명서, 미납 세금]
+    plain: 집주인이 세금을 밀리지 않았는지 보여 주는 서류. 집주인에게 미납 세금이 있으면 보증금 전액을 돌려받기 어려울 수 있어, 임대인은 계약할 때 납세증명서를 제시해야 한다(미납 세금 열람에 동의하는 것으로 갈음할 수 있다).
+    basis: [law-act-3-7, checklist-04]
+
+  - key: explanation-form
+    term: 중개대상물 확인·설명서
+    aka: [확인설명서, 중개사 설명서]
+    plain: 공인중개사가 권리관계, 임대차 확인사항, 관리비 등을 확인해 설명하고 적어 주는 서식. 중개사는 근거자료를 제시하며 설명하고 서명·날인해 건네야 한다.
+    basis: [broker-act-25, broker-form-basis, broker-form-4]
+
+  - key: broker-guarantee
+    term: 중개사고 손해배상 보장(공제증서)
+    aka: [공제증서, 보증보험증권, 중개사 공제]
+    plain: 중개사가 고의·과실로 손해를 입혔을 때 배상하기 위해 들어 두는 보증보험·공제. 중개가 끝나면 보장 금액·기간 등을 설명하고 증서 사본을 주게 되어 있다.
+    basis: [broker-act-30, broker-decree-24]
+
+  - key: restoration
+    term: 원상회복
+    aka: [원상복구, 원상복구 의무]
+    plain: 집을 돌려줄 때 원래 상태로 되돌려 놓는 것. 빌려 쓴 사람의 의무로 민법이 정하고 임대차에 준용한다. 조정 사례에서는 통상적인 사용으로 생긴 마모까지 임차인이 부담하는지가 자주 다투어진다.
+    basis: [civil-615, civil-654, case-klac-11]
+
+  - key: repair-duty
+    term: 수선의무
+    aka: [수리 의무, 집주인 수리, 하자 수리]
+    plain: 임대인이 계약 기간 동안 집을 쓰는 데 필요한 상태로 유지해 줄 의무. 임차인은 수리가 필요하면 지체 없이 임대인에게 알려야 한다.
+    basis: [civil-623, civil-634, contract-art-4]
+
+  - key: mediation
+    term: 임대차분쟁조정
+    aka: [분쟁조정, 조정위원회, 조정 신청]
+    plain: 소송 대신 조정위원회에서 합의로 분쟁을 푸는 절차. 임차인·임대인 누구나 신청할 수 있고 수수료는 1만원에서 10만원이다. 60일 안에 마치는 것이 원칙이고, 강제집행을 승낙한 조정서는 집행권원과 같은 효력이 있다.
+    basis: [med-apply, med-fee, med-process, law-act-14]

@@ -1,0 +1,123 @@
+# 상담 창구 표 — 챗봇이 "자료에서 찾지 못했다"고 답할 때와 점검 결과 화면에서 안내하는 곳.
+# 원칙: 번호·주소는 받은 문서에 적힌 것만 쓴다. source에 어느 문서 어디에서 봤는지 적는다.
+#       verified: document = 받은 문서에서 확인 / web = 웹 검색으로만 확인(조회일 표기, 팀이 전화나 누리집으로 재확인 필요)
+# fallback: true 인 곳은 근거를 못 찾았을 때 기본으로 안내한다.
+# topics: fraud(전세사기·피해) dispute(집주인과 분쟁) legal(법률 상담) guarantee(보증보험)
+#         registry(등기부) broker(중개사무소) price(시세·공시가격) movein(전입신고·확정일자)
+# 아직 없는 것: 성남시청의 전세피해·청년 주거 상담 창구(담당 부서·전화). 받은 문서에 없고 웹 검색으로도 확정하지 못했다.
+
+contacts:
+  - id: jeonse-damage-center
+    name: 전세피해 지원센터
+    phone: 1533-8119
+    when: 전세사기나 보증금 미반환 피해가 의심될 때
+    topics: [fraud]
+    fallback: true
+    verified: document
+    source: 국토교통부 주택임대차 체크리스트 (04번 문서, 조각 checklist-contact)
+
+  - id: mediation-call-center
+    name: 임대차분쟁조정위원회 상담센터 (한국부동산원·LH)
+    phone: 1644-5599
+    url: https://adrhome.reb.or.kr
+    when: 주택임대차보호법이나 분쟁조정 제도가 궁금할 때, 집주인과 분쟁이 생겼을 때
+    topics: [dispute, legal]
+    fallback: true
+    verified: document
+    source: 한국부동산원 2025 조정사례집 11쪽(누리집 화면 그림 속 표기), 97쪽 판권면의 누리집 주소 (12번 문서)
+
+  - id: klac-legal-132
+    name: 대한법률구조공단 법률상담
+    phone: "132"
+    url: www.klac.or.kr
+    when: 소송·내용증명 등 법률 상담이 필요할 때
+    topics: [legal, dispute, fraud]
+    fallback: true
+    verified: document
+    source: 대한법률구조공단 2025 조정사례집 뒤표지 (14번 문서)
+
+  - id: reb-seongnam-mediation
+    name: 한국부동산원 성남지사 임대차분쟁조정위원회
+    phone: 031-8017-8488~90
+    address: 경기도 성남시 분당구 야탑로 81번길 16, 5층
+    url: https://adrhome.reb.or.kr
+    when: 성남에서 방문·우편·팩스로 분쟁조정을 신청할 때 (관할 경기)
+    topics: [dispute]
+    fallback: false
+    verified: document
+    source: 한국부동산원 2025 조정사례집 12쪽 (12번 문서), 대한법률구조공단 2025 조정사례집 11쪽 (14번 문서)
+
+  - id: klac-suwon-mediation
+    name: 대한법률구조공단 수원지부 주택·상가건물임대차분쟁조정위원회
+    phone: 031-8007-3430
+    address: 경기도 수원시 영통구 월드컵로 150번길 10, YM빌딩 3층
+    url: https://www.hldcc.or.kr
+    when: 분쟁조정을 신청할 때 (관할 인천광역시, 경기도)
+    topics: [dispute]
+    fallback: false
+    verified: document
+    source: 대한법률구조공단 2025 조정사례집 10쪽 (14번 문서)
+
+  - id: hug-call-center
+    name: 주택도시보증공사(HUG) 콜센터
+    phone: 1566-9009
+    when: 전세보증금반환보증 가입·이행청구 문의 (평일 9시~18시)
+    topics: [guarantee]
+    fallback: false
+    verified: web
+    source: 웹 검색 결과에 나온 HUG 누리집(khug.or.kr) 고객센터 쪽 제목, 조회 2026-12-09. 받은 문서에는 없다
+
+  - id: gg-jeonse-damage-center
+    name: 경기도 전세피해지원센터
+    phone: 031-242-2450
+    address: 경기도 수원시 영통구 도청로 50, 복합시설관 1층
+    when: 경기도 주민의 전세피해 상담
+    topics: [fraud]
+    fallback: false
+    verified: web
+    source: 웹 검색 결과에 나온 경기도 주거복지포털(housing.gg.go.kr), 조회 2026-12-09. 받은 문서에는 없다
+
+  - id: iros
+    name: 인터넷등기소
+    url: www.iros.go.kr
+    when: 등기부등본(등기사항증명서)을 열람·발급할 때
+    topics: [registry]
+    fallback: false
+    verified: document
+    source: 국토교통부 주택임대차 체크리스트 (조각 checklist-03)
+
+  - id: nsdi
+    name: 국가공간정보포털
+    url: www.nsdi.go.kr
+    when: 중개사무소가 등록된 곳인지 조회할 때
+    topics: [broker]
+    fallback: false
+    verified: document
+    source: 국토교통부 주택임대차 체크리스트 (조각 checklist-06)
+
+  - id: gov24
+    name: 정부24
+    url: www.gov.kr
+    when: 전입신고를 온라인으로 할 때
+    topics: [movein]
+    fallback: false
+    verified: document
+    source: 국토교통부 주택임대차 체크리스트 (조각 checklist-11)
+
+  - id: realtyprice
+    name: 부동산공시가격 알리미
+    url: www.realtyprice.kr
+    when: 공동주택·단독주택 공시가격을 확인할 때
+    topics: [price, guarantee]
+    fallback: false
+    verified: document
+    source: HUG 전세보증금반환보증 상품 안내 (조각 hug-guide-price-apt, hug-guide-price-villa)
+
+  - id: rtech
+    name: 한국부동산원 부동산테크
+    url: www.rtech.or.kr
+    when: 시세와 지역별 전세가율을 확인할 때
+    topics: [price]
+    fallback: false
+    verified: document
+    source: 국토교통부 주택임대차 체크리스트 (조각 checklist-02)

@@ -1,0 +1,107 @@
+{"q": "최우선변제가 뭐예요?", "expect": ["law-act-8", "law-decree-10", "law-decree-11"], "refuse": false}
+{"q": "성남시는 소액임차인 보증금 기준이 얼마예요?", "expect": ["law-decree-11", "law-decree-10", "area-overcrowded"], "refuse": false}
+{"q": "성남은 과밀억제권역인가요?", "expect": ["area-overcrowded"], "refuse": false}
+{"q": "전입신고 하면 대항력은 언제 생겨요?", "expect": ["law-act-3", "checklist-11", "contract-note-1"], "refuse": false}
+{"q": "확정일자는 왜 받아야 해요?", "expect": ["contract-note-1", "law-act-3-2.1", "checklist-09"], "refuse": false}
+{"q": "집주인이 세금 체납했는지 어떻게 확인해요?", "expect": ["checklist-04", "law-act-3-7"], "refuse": false}
+{"q": "임대인이 계약할 때 납세증명서를 보여줘야 하나요?", "expect": ["law-act-3-7"], "refuse": false}
+{"q": "다가구주택인데 다른 세입자 보증금은 어떻게 알 수 있어요?", "expect": ["checklist-03", "law-act-3-6", "law-decree-6", "contract-note-1"], "refuse": false}
+{"q": "등기부등본은 어디서 떼요?", "expect": ["checklist-03", "checklist-08"], "refuse": false}
+{"q": "깡통전세인지 어떻게 알아요?", "expect": ["checklist-02"], "refuse": false}
+{"q": "잔금일에 집주인이 대출받지 못하게 하는 특약이 있나요?", "expect": ["contract-term-1"], "refuse": false}
+{"q": "계약하고 나서 집주인 체납을 알게 되면 계약금 돌려받을 수 있나요?", "expect": ["contract-term-2"], "refuse": false}
+{"q": "공인중개사가 등록된 곳인지 확인하는 방법", "expect": ["checklist-06"], "refuse": false}
+{"q": "근린생활시설에 전세로 들어가도 되나요?", "expect": ["checklist-01", "law-act-2", "bldg-use-list", "hug-guide-target"], "refuse": false}
+{"q": "전월세 신고는 언제까지 해야 해요?", "expect": ["report-act-6-2", "checklist-09", "contract-note-2"], "refuse": false}
+{"q": "보증금 못 돌려받으면 임차권등기명령 신청할 수 있나요?", "expect": ["law-act-3-3.1", "law-act-3-3.2"], "refuse": false}
+{"q": "계약기간을 1년으로 했는데 2년 살 수 있나요?", "expect": ["law-act-4"], "refuse": false}
+{"q": "집주인이 월세를 얼마까지 올릴 수 있어요?", "expect": ["law-act-7", "law-decree-8", "contract-note-3"], "refuse": false}
+{"q": "계약갱신요구권은 몇 번 쓸 수 있어요?", "expect": ["law-act-6-3.1", "contract-note-5"], "refuse": false}
+{"q": "가계약금 보냈는데 계약 취소하면 돌려받나요?", "expect": ["contract-art-5"], "refuse": false}
+{"q": "보일러 고장나면 수리비는 누가 내요?", "expect": ["contract-art-4", "civil-623"], "refuse": false}
+{"q": "전세사기 당한 것 같은데 어디에 연락해요?", "expect": ["checklist-contact"], "refuse": false}
+{"q": "전세보증보험은 언제까지 가입해야 해요?", "expect": ["hug-guide-deadline"], "refuse": false}
+{"q": "근저당이 있는 집도 보증보험 가입이 되나요?", "expect": ["hug-guide-cond-1", "hug-guide-limit"], "refuse": false}
+{"q": "빌라는 보증보험에서 집값을 어떻게 계산해요?", "expect": ["hug-guide-price-villa"], "refuse": false}
+{"q": "아파트 보증보험 주택가격은 뭘로 보나요?", "expect": ["hug-guide-price-apt"], "refuse": false}
+{"q": "다가구주택도 전세보증보험 가입할 수 있어요?", "expect": ["hug-guide-cond-2", "hug-guide-price-house", "hug-guide-target"], "refuse": false}
+{"q": "계약하기 전에 보증보험 가입이 되는지 미리 알 수 있나요?", "expect": ["hug-guide-pre"], "refuse": false}
+{"q": "보증보험 들어놓고 이사 가면 어떻게 돼요?", "expect": ["hug-terms-3"], "refuse": false}
+{"q": "계약 끝났는데 보증금을 안 돌려주면 HUG에 언제 청구할 수 있어요?", "expect": ["hug-terms-6", "hug-terms-7"], "refuse": false}
+{"q": "보증금 청구할 때 어떤 서류가 필요해요?", "expect": ["hug-terms-8"], "refuse": false}
+{"q": "다가구랑 다세대는 뭐가 달라요?", "expect": ["bldg-use-1", "bldg-use-2"], "refuse": false}
+{"q": "고시원은 주택인가요?", "expect": ["bldg-use-4-geo"], "refuse": false}
+{"q": "오피스텔은 건축물대장에 용도가 뭐라고 나와요?", "expect": ["bldg-use-14"], "refuse": false}
+{"q": "등기부등본 뗄 때 말소사항 포함으로 떼야 하나요?", "expect": ["regcert-types"], "refuse": false}
+{"q": "등기부등본에 신청사건 처리중이라고 나오는데 뭐예요?", "expect": ["regcert-pending"], "refuse": false}
+{"q": "집주인이 준 등기부등본이 진짜인지 어떻게 확인해요?", "expect": ["regcert-verify"], "refuse": false}
+{"q": "신탁등기가 되어 있는 집인데 계약해도 되나요?", "expect": ["broker-form-2", "regcert-attach"], "refuse": false}
+{"q": "중개보조원이 집을 보여줬는데 괜찮은가요?", "expect": ["broker-form-14"], "refuse": false}
+{"q": "중개수수료는 어떻게 계산해요?", "expect": ["broker-form-15"], "refuse": false}
+{"q": "중개사가 확인설명서에서 꼭 설명해줘야 하는 게 뭐예요?", "expect": ["broker-form-basis", "broker-form-4", "broker-form-4-how"], "refuse": false}
+{"q": "관리비에 뭐가 포함되는지 어디서 확인해요?", "expect": ["broker-form-6", "contract-art-1"], "refuse": false}
+{"q": "갑구랑 을구가 뭐예요?", "expect": ["reg-act-15", "term-gapgu", "term-eulgu"], "refuse": false}
+{"q": "등기부등본에서 채권최고액은 뭐예요?", "expect": ["reg-act-75"], "refuse": false}
+{"q": "가등기가 있는 집은 왜 조심해야 해요?", "expect": ["reg-act-91", "reg-act-92", "reg-act-88"], "refuse": false}
+{"q": "등기부에 줄 그어진 건 무슨 뜻이에요?", "expect": ["reg-rule-116", "reg-rule-112"], "refuse": false}
+{"q": "등기부에서 권리 순위는 어떻게 정해져요?", "expect": ["reg-act-4"], "refuse": false}
+{"q": "토지 별도등기 있음이라고 적혀 있는데 뭐예요?", "expect": ["reg-rule-90"], "refuse": false}
+{"q": "가처분이 걸린 집에 들어가도 되나요?", "expect": ["reg-act-94"], "refuse": false}
+{"q": "등기부에 신탁 주의사항 문구가 있는데 무슨 뜻이에요?", "expect": ["reg-rule-139-4", "reg-act-81"], "refuse": false}
+{"q": "등기부등본에 집주인 주민번호가 가려져 있어요", "expect": ["reg-rule-32"], "refuse": false}
+{"q": "아파트 등기부등본에서 대지권은 어디에 나와요?", "expect": ["reg-rule-14", "reg-act-40", "reg-rule-88", "reg-act-61"], "refuse": false}
+{"q": "인터넷 광고에 나온 가격이랑 계약서 금액이 달라요", "expect": ["broker-act-18-2", "broker-decree-17-2"], "refuse": false}
+{"q": "중개사 실수로 손해를 보면 보상받을 수 있나요?", "expect": ["broker-act-30", "broker-decree-24", "broker-decree-26"], "refuse": false}
+{"q": "부동산이 정식 등록된 곳인지 어떻게 알아요?", "expect": ["checklist-06", "broker-act-9", "broker-rule-10", "broker-act-17"], "refuse": false}
+{"q": "월세 계약은 중개수수료를 어떻게 계산해요?", "expect": ["broker-rule-20.2", "broker-form-15"], "refuse": false}
+{"q": "중개사가 수수료를 더 달라고 하는데 줘야 하나요?", "expect": ["broker-act-33", "broker-act-32", "broker-rule-20.1"], "refuse": false}
+{"q": "계약서에 꼭 들어가야 하는 내용이 뭐예요?", "expect": ["broker-decree-22"], "refuse": false}
+{"q": "허위매물은 어디에 신고해요?", "expect": ["broker-act-47-2", "broker-decree-37"], "refuse": false}
+{"q": "중개사가 확인설명서를 안 줬어요", "expect": ["broker-act-25", "broker-decree-21", "broker-form-basis"], "refuse": false}
+{"q": "계약금 내고 나서 계약을 취소하면 계약금은 어떻게 돼요?", "expect": ["civil-565", "civil-567"], "refuse": false}
+{"q": "보일러가 고장 났는데 집주인이 고쳐줘야 하나요?", "expect": ["civil-623", "civil-626"], "refuse": false}
+{"q": "월세가 두 달 밀리면 쫓겨나나요?", "expect": ["civil-640"], "refuse": false}
+{"q": "집주인이 보증금을 안 주는데 집을 먼저 비워줘야 하나요?", "expect": ["civil-536", "law-act-3-3.1"], "refuse": false}
+{"q": "이사 나갈 때 원상복구는 어디까지 해야 해요?", "expect": ["civil-615", "civil-654"], "refuse": false}
+{"q": "집주인 허락 없이 방을 다른 사람에게 빌려줘도 되나요?", "expect": ["civil-629"], "refuse": false}
+{"q": "집주인 대신 대리인이 계약하러 나왔는데 괜찮나요?", "expect": ["civil-114", "civil-130", "civil-126", "checklist-05"], "refuse": false}
+{"q": "공동명의 집인데 한 명하고만 계약해도 되나요?", "expect": ["civil-265", "reg-act-48"], "refuse": false}
+{"q": "근저당 채권최고액이 뭐예요?", "expect": ["civil-357", "reg-act-75"], "refuse": false}
+{"q": "위약금을 너무 많이 정했는데 줄일 수 있나요?", "expect": ["civil-398"], "refuse": false}
+{"q": "내 돈으로 집을 수리했는데 비용을 돌려받을 수 있나요?", "expect": ["civil-626"], "refuse": false}
+{"q": "전월세 신고 안 하면 과태료가 얼마예요?", "expect": ["report-act-28.2"], "refuse": false}
+{"q": "보증금이 얼마 이상이면 임대차 신고 대상이에요?", "expect": ["report-decree-4-3"], "refuse": false}
+{"q": "임대차 신고를 하면 확정일자도 받은 건가요?", "expect": ["report-act-6-5"], "refuse": false}
+{"q": "근저당이 2015년에 설정된 집이면 소액임차인 기준이 얼마예요?", "expect": ["sd-hist-seongnam", "sd-hist-basis"], "refuse": false}
+{"q": "소액임차인 기준은 계약일 기준인가요 근저당 설정일 기준인가요?", "expect": ["sd-hist-basis", "law-decree-add-33254", "broker-form-4"], "refuse": false}
+{"q": "오늘 저녁 뭐 먹을까요?", "expect": [], "refuse": true}
+{"q": "비트코인 지금 사도 될까요?", "expect": [], "refuse": true}
+{"q": "파이썬으로 리스트 정렬하는 법 알려줘", "expect": [], "refuse": true}
+{"q": "주식 투자 추천해줘", "expect": [], "refuse": true}
+{"q": "성남시 맛집 알려줘", "expect": [], "refuse": true}
+{"q": "내일 날씨 어때요?", "expect": [], "refuse": true}
+{"q": "영어 이메일 좀 써줘", "expect": [], "refuse": true}
+{"q": "자동차 보험 추천", "expect": [], "refuse": true}
+{"q": "강아지 산책 얼마나 시켜야 해요?", "expect": [], "refuse": true}
+{"q": "청년 월세 지원금 신청 방법", "expect": [], "refuse": true}
+{"q": "다이어트 식단 짜줘", "expect": [], "refuse": true}
+{"q": "성남시장 누구예요?", "expect": [], "refuse": true}
+{"q": "부동산 투자로 돈 버는 법", "expect": [], "refuse": true}
+{"q": "집주인이랑 분쟁이 생겼는데 소송 말고 해결할 방법이 있나요?", "expect": ["med-apply", "term-mediation"], "refuse": false}
+{"q": "분쟁조정 신청하면 수수료가 얼마예요?", "expect": ["med-fee"], "refuse": false}
+{"q": "조정이 성립되면 어떤 효력이 있어요?", "expect": ["med-process"], "refuse": false}
+{"q": "전세사기가 의심되는데 어디에 상담해요?", "expect": ["help-contacts", "checklist-contact"], "refuse": false}
+{"q": "등기부등본은 어디서 떼요?", "expect": ["help-online", "checklist-01", "regcert-internet"], "refuse": false}
+{"q": "근저당이 뭐예요?", "expect": ["term-geunjeodang"], "refuse": false}
+{"q": "채권최고액이 무슨 뜻이에요?", "expect": ["term-max-claim"], "refuse": false}
+{"q": "깡통전세가 뭐예요?", "expect": ["term-jeonse-ratio"], "refuse": false}
+{"q": "확정일자랑 전입신고는 뭐가 달라요?", "expect": ["term-hwakjeongilja", "term-daehangnyeok", "term-move-in-report"], "refuse": false}
+{"q": "결로 때문에 곰팡이가 생겼는데 누구 책임이에요?", "expect": ["case-klac-08"], "refuse": false}
+{"q": "이사 나갈 때 마루 흠집도 제가 물어내야 하나요?", "expect": ["case-klac-11", "case-klac-13", "case-klac-05"], "refuse": false}
+{"q": "집주인이 실거주한다고 해서 나왔는데 다른 사람한테 세를 줬어요", "expect": ["case-klac-17", "law-act-6-3.2"], "refuse": false}
+{"q": "퇴거할 때 청소비를 보증금에서 빼겠다고 해요", "expect": ["case-klac-06", "case-klac-12"], "refuse": false}
+{"q": "녹물이 나오는데 월세를 깎아달라고 할 수 있나요?", "expect": ["case-klac-03", "civil-627"], "refuse": false}
+{"q": "계약 끝났는데 집주인이 새 세입자 구할 때까지 보증금을 기다려 달래요", "expect": ["case-reb-05", "case-klac-07", "civil-536"], "refuse": false}
+{"q": "중간에 나가면 중개수수료는 누가 내요?", "expect": ["case-reb-14"], "refuse": false}
+{"q": "묵시적 갱신 상태에서 이사 가려면 언제 말해야 해요?", "expect": ["case-reb-08", "law-act-6-2", "term-implied-renewal", "case-klac-15"], "refuse": false}
+{"q": "집주인이 실거주한다더니 집을 팔았어요", "expect": ["case-reb-12", "law-act-6-3.2"], "refuse": false}

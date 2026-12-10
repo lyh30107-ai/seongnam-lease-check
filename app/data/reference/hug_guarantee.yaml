@@ -1,0 +1,10 @@
+# R8(보증보험 가입 가능성 참고)이 쓰는 숫자. 출처는 18번 문서(HUG 전세보증금반환보증 가입조건·주택가격 산정기준, 웹 저장본)의 조각이다.
+# 숫자를 바꾸면 tests/test_rules.py의 "조각 글과 표가 같은지" 테스트가 원문과 다시 대조한다.
+# 주의: HUG 심사는 주택 유형에 따라 KB시세 등 다른 가격을 먼저 쓴다. 공시가격 × 140%는 그중 하나일 뿐이라 결과는 참고용이다.
+official_price_multiplier: 1.40    # 공시가격의 140%를 주택가격으로 본다        (hug-guide-price-villa, -house, -apt)
+guarantee_ratio: 0.90              # 보증금 + 선순위채권 ≤ 주택가격 × 90%          (hug-guide-cond-1, hug-guide-limit)
+senior_ratio_max: 0.60             # 선순위채권 ≤ 주택가격의 60%                    (hug-guide-cond-1)
+deposit_cap_capital_area: 700000000   # 수도권 보증금 7억 이하(월세는 전환율로 환산) (hug-guide-cond-2)
+conversion_rate: 0.065             # 전월세전환율 6.5% ('26.7.1. 이후 신청분)       (hug-guide-cond-2)
+min_lease_months: 12               # 계약기간 1년 이상                              (hug-guide-cond-2)
+sources: [hug-guide-cond-1, hug-guide-cond-2, hug-guide-limit, hug-guide-price-villa, hug-guide-price-house, hug-guide-price-apt]
