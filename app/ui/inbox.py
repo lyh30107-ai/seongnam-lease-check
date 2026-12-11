@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import base64
 import json
 import sys
 from pathlib import Path
@@ -23,6 +24,7 @@ from app.core.rag.index import get_kb  # noqa: E402
 from app.core.rules.models import CheckInput  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
+ASSETS = ROOT / "app" / "ui" / "assets"
 DB_PATH = ROOT / "app" / "data" / "inbox.sqlite"
 CASE_LABEL = "가상 사례"
 NO_CASE, WITH_CASE = "서류 없음", "가상 사례 서류(계약서·등기부·건축물대장·광고)"
@@ -32,7 +34,8 @@ STATUS_HELP = {"검토 대기": "담당자가 아직 처리하지 않은 건", "
                "발송(모의)": "발송함에 들어감(실제로 보내지 않음)", "보완 요청": "이용자에게 자료를 더 요청함",
                "이관": "전문 상담 창구로 넘김"}
 
-st.set_page_config(page_title="임대차 문의 검토함", layout="wide")
+st.set_page_config(page_title="임대차 문의 검토함", page_icon=":material/apartment:",
+                   layout="wide", initial_sidebar_state="collapsed")
 
 
 # ── 한 번만 만드는 것들 ──────────────────────────────────────────────
@@ -92,10 +95,10 @@ def pick_sample() -> None:
 def intake() -> None:
     st.subheader("문의 접수")
     st.selectbox("시연 문의 불러오기", sample_inquiries(), index=None, key="sample", on_change=pick_sample,
-                 format_func=lambda r: r["text"], placeholder="실제로 들어올 법한 문의 14건")
+                 format_func=lambda r: r["text"], placeholder="예시 문의를 선택하세요")
     st.text_area("이용자 문의", key="text", height=120, placeholder="예: 확정일자는 어디 가서 받는 거예요?")
     st.radio("함께 접수된 서류", (NO_CASE, WITH_CASE), key="attach",
-             help="서류 판독(OCR)은 이 화면에 연결하지 않았습니다. 가상 사례는 판독이 끝난 값이 들어 있는 시연용 자료입니다.")
+             help="가상 사례에는 시연용 서류에서 미리 읽어 둔 값이 들어 있습니다.")
     if st.button("문의 접수", type="primary", width="stretch"):
         text = st.session_state.get("text", "").strip()
         if not text:
@@ -147,7 +150,9 @@ def review() -> None:
     except KeyError:
         t = None
     if t is None:
-        st.caption("왼쪽에서 문의를 접수하거나 골라 주세요.")
+        st.html('<div class="work-empty"><span class="paper-icon" aria-hidden="true"></span>'
+                '<strong>검토할 문의를 선택하세요</strong>'
+                '<p>접수된 문의를 열면 회신 초안과 인용 근거가 여기에 표시됩니다.</p></div>')
         return
     if st.session_state.get("flash"):
         st.error(st.session_state.pop("flash"))
@@ -280,19 +285,16 @@ def roles() -> None:
 """)
 
 
-# ── 화면 ─────────────────────────────────────────────────────────────
-def main() -> None:
-    client, embed_query = model_tools()
-    head, mode = st.columns([3, 2])
-    head.title("임대차 문의 검토함")
-    if client is None:
-        mode.warning("AI 연결 안 됨 — OPENAI_API_KEY가 없어 분류는 낱말 규칙으로 하고, 제도 질문은 관련 자료만 붙입니다.")
-    else:
-        mode.info(f"AI 연결됨 — 분류·초안 모델 {CHAT_MODEL}, 검색은 낱말" + (" + 임베딩" if embed_query else "만 사용(임베딩 색인 없음)"))
-
-    with st.sidebar:
+def workspace_settings(client, embed_query) -> None:
+    with st.popover("검토함 설정", icon=":material/tune:"):
         st.text_input("담당자 이름", "담당자", key="reviewer", help="검토 이력에 처리한 사람으로 기록됩니다.")
-        if st.button("시연 문의 14건 한꺼번에 접수", help="AI가 연결되어 있으면 모델을 14번 넘게 부릅니다."):
+        if client is None:
+            st.caption("문의 분류 방식 · 규칙")
+        else:
+            st.caption(f"문의 분류·초안 · {CHAT_MODEL}" + (" · 의미 검색 사용" if embed_query else ""))
+        st.divider()
+        st.markdown("#### 시연 데이터")
+        if st.button("예시 문의 14건 접수", help="AI가 연결되어 있으면 모델을 14번 넘게 부릅니다."):
             rows = sample_inquiries()
             bar = st.progress(0.0, "처리하는 중…")
             for n, row in enumerate(rows, 1):
@@ -303,18 +305,81 @@ def main() -> None:
             store().clear()
             st.session_state.pop("selected", None)
             st.rerun()
-        st.caption("서류가 딸린 시연 문의는 지어낸 가상 사례를 씁니다. 실제 사람의 서류는 들어 있지 않습니다.")
+        st.caption("예시 문의에는 가상 서류를 사용합니다.")
 
-    tab_review, tab_ops, tab_roles = st.tabs(["문의 검토", "운영 현황", "누가 무엇을 하나"])
+
+def open_workspace(tab: str) -> None:
+    st.session_state.workspace_view = tab
+
+
+def show_feature_tour() -> None:
+    # 시연은 번들에 포함된 가상 계약서만 사용한다. 접수 내용이나 업로드 파일을 삽입하지 않는다.
+    template = (ASSETS / "tour.html").read_text(encoding="utf-8")
+    page = base64.b64encode((ASSETS / "CASE-01-contract.png").read_bytes()).decode("ascii")
+    st.html(ASSETS / "tour.css")
+    st.html(template.replace("__CASE_PAGE__", page), unsafe_allow_javascript=True)
+
+
+def workspace_heading(title: str, instruction: str, style: str) -> None:
+    st.html(f'<header class="work-hero work-hero-{style}"><div><h2>{title}</h2>'
+            f'<p>{instruction}</p></div><span class="work-emblem" aria-hidden="true">'
+            '<i class="paper-icon"></i></span></header>')
+
+
+def show_home(status: dict) -> None:
+    with st.container(key="lease_hero"):
+        intro, photo = st.columns([1.15, 1], gap="small", vertical_alignment="center")
+        with intro.container(key="home_intro"):
+            st.html('<h1 class="home-title">임대차 문의<br><span>검토함</span></h1>')
+            st.html('<p class="home-description">AI가 분류한 문의와 회신 초안을<br>계약서 원문과 함께 검토하세요.</p>')
+            with st.container(horizontal=True, key="home_actions"):
+                st.button("문의 검토하기", type="primary", icon=":material/arrow_forward:",
+                          on_click=open_workspace, args=("문의 검토",))
+                st.button("처리 절차 보기", on_click=open_workspace, args=("처리 절차",))
+        with photo.container(key="home_photo"):
+            st.image(str(ASSETS / "apartment-facade.webp"), width="stretch")
+            st.html('<a class="tour-link" href="#lease-features" target="_self">'
+                    '<span><small>문의 처리 예시 보기</small>“임대차보증금 항목 하나만 알려 주세요.”</span>'
+                    '<i aria-hidden="true">↓</i></a>')
+    show_feature_tour()
+    with st.container(horizontal=True, vertical_alignment="center", key="home_shortcuts"):
+        st.subheader("문의 처리 현황", anchor="lease-status")
+        st.button("문의 검토 열기", key="tour_open_review", on_click=open_workspace,
+                  args=("문의 검토",), type="primary")
+        st.button("운영 현황 열기", key="tour_open_operations", on_click=open_workspace,
+                  args=("운영 현황",))
+    with st.container(key="home_stats"):
+        for col, label in zip(st.columns(3), ("검토 대기", "보완 요청", "이관")):
+            col.metric("전문 검토 이관" if label == "이관" else label, f"{status.get(label, 0):,}건")
+    st.html('<p class="photo-credit">사진 · <a href="https://www.pexels.com/photo/facade-of-geometric-residential-building-under-blue-sky-5894319/" '
+            'target="_blank" rel="noopener noreferrer">Jacek Jan Skorupski / Pexels</a></p>')
+
+
+# ── 화면 ─────────────────────────────────────────────────────────────
+def main() -> None:
+    client, embed_query = model_tools()
+    st.html(ASSETS / "workspace.css")
+    st.html('<div class="lease-wordmark"><span aria-hidden="true"></span>성남 임대차</div>')
+
+    home, tab_review, tab_ops, tab_roles = st.tabs(
+        ["홈", "문의 검토", "운영 현황", "처리 절차"], key="workspace_view", on_change="rerun"
+    )
+    if home.open:
+        with home:
+            show_home(store().summary()["status"])
     with tab_review:
-        left, right = st.columns([2, 3], gap="large")
-        with left:
+        workspace_heading("문의 검토", "문의 내용을 접수하고, 회신 초안과 근거를 확인하세요.", "review")
+        left, right = st.columns([2, 3], gap="medium")
+        with left.container(border=True, key="review_intake"):
             intake()
-        with right:
+        with right.container(border=True, key="review_desk"):
             review()
     with tab_ops:
+        st.header("운영 현황")
+        workspace_settings(client, embed_query)
         operations()
     with tab_roles:
+        st.header("처리 절차")
         roles()
 
 
