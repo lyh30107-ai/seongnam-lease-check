@@ -12,3 +12,4 @@ app/data/knowledge/chunks/case-reb.jsonl
 # 묶음 파일과 로컬 산출물
 *.zip
 .pytest_cache/
+.streamlit/secrets.toml

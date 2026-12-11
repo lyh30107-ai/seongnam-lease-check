@@ -1,0 +1,18 @@
+[server]
+maxUploadSize = 50
+
+[client]
+toolbarMode = "viewer"
+
+[theme]
+base = "light"
+primaryColor = "#26342C"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F5F0"
+textColor = "#202821"
+borderColor = "#DDE1D7"
+baseRadius = "medium"
+
+[theme.sidebar]
+backgroundColor = "#F5F5EF"
+secondaryBackgroundColor = "#FFFFFF"

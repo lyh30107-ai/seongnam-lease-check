@@ -101,7 +101,7 @@ flowchart TB
 
     subgraph API["외부 API"]
         direction LR
-        LLM["OpenAI API<br/>분류 · 초안 · 임베딩"] ~~~ OCR["CLOVA OCR<br/>(예정)"] ~~~ GOV["공공데이터<br/>(예정)"]
+        LLM["OpenAI API<br/>분류 · 초안 · 임베딩"] ~~~ OCR["CLOVA General OCR"] ~~~ GOV["건축HUB 표제부"]
     end
 
     subgraph STORE["저장소"]
@@ -176,8 +176,8 @@ flowchart TB
 | 규칙 엔진·초안 검사 | Python |
 | 저장 | SQLite |
 | 테스트 | pytest |
-| 문자 인식 (예정) | NAVER CLOVA OCR |
-| 공공데이터 (예정) | 공공데이터포털·브이월드 Open API |
+| 문자 인식 | NAVER CLOVA General OCR V2, 저장된 tokens.json |
+| 공공데이터 | 국토교통부 건축HUB 건축물대장 표제부 Open API |
 
 ---
 
@@ -242,6 +242,32 @@ python -m pytest tests -q
 
 ---
 
+## 서류·공공데이터 조회
+
+홈에서 **문의 검토하기**와 **서류 조회하기**로 각 작업 화면을 열 수 있습니다. 담당자 이름과 시연 데이터 관리는 **운영 현황 → 검토함 설정**에 있습니다.
+
+홈 사진은 Jacek Jan Skorupski가 촬영한 주거 건물입니다. 웹용 WebP를 앱에 포함했습니다. [사진 원본](https://www.pexels.com/photo/facade-of-geometric-residential-building-under-blue-sky-5894319/) · [Pexels 이용 조건](https://www.pexels.com/license/)
+
+검토함의 **서류 조회** 탭에서 담당자가 자료를 직접 조회합니다. 조회 결과는 현재 세션에서만 열리며 티켓의 시연용 서류와 별개입니다.
+
+- **문서로 조회 → 텍스트 PDF**에 문서를 넣으면 로컬에서 소재지 후보와 쪽 번호를 표시합니다. 후보를 확인하고 **문서 주소 검색 → 주소 선택 → 건축물대장 확인**를 누르면 같은 화면에 건물명·동·주용도가 나옵니다. 문서에 숫자 동이 있으면 그 동의 표제부를 먼저 보여 줍니다. 저장된 OCR과 새 OCR의 판독 결과에서도 같은 방법으로 조회할 수 있습니다. 주소 서비스에는 선택한 검색 주소만 보냅니다.
+- **저장된 판독 결과**를 선택하고 기존 `tokens.json`을 열면 쪽·단어·신뢰도·좌표가 표시됩니다. API 호출 없이 검색할 수 있습니다.
+- **스캔·사진**은 업로드 전에 개인정보를 지운 PDF(최대 10쪽), PNG, JPEG를 지원합니다. 파일을 고른 뒤 전송에 동의하고 판독 요청을 누르면 NAVER에 1회 요청합니다. 같은 파일의 성공 결과는 화면을 조작해도 다시 호출하지 않습니다.
+- **주소로 조회**에서 도로명주소나 건물명을 검색하고 후보 주소를 고른 뒤 **표제부 조회**를 누르세요. 선택한 주소의 법정동코드와 지번을 사용합니다. **지번 직접 입력**으로도 조회할 수 있습니다. 표제부의 주소, 건물명, 동, 주용도를 확인하고 여러 동이면 해당 동을 직접 대조하세요. 위반건축물 여부나 전유부의 호별 용도는 이 조회로 판정할 수 없습니다.
+
+로컬 서버 프로세스의 환경변수 또는 프로젝트 `.streamlit/secrets.toml`에서 다음 이름으로 값을 읽습니다. 기존 앱을 실행 중이면 설정한 뒤 재시작하세요. 조회 기능에 OpenAI 키는 필요하지 않습니다.
+
+```toml
+CLOVA_OCR_INVOKE_URL = ""
+CLOVA_OCR_SECRET = ""
+DATA_GO_KR_SERVICE_KEY = ""
+JUSO_API_KEY = ""
+```
+
+주소 검색에는 행정안전부 도로명주소 검색 API 승인키를 사용합니다. [주소검색 API 안내](https://business.juso.go.kr/jst/jstRoadNmAddrApiSearch)
+
+CLOVA에는 General OCR 도메인의 APIGW Invoke URL과 도메인 Secret Key를 사용합니다. 건축물대장은 해당 서비스의 활용 승인을 받은 공공데이터포털 인증키가 필요합니다. [NAVER General OCR](https://api.ncloud-docs.com/docs/ai-application-service-ocr-ocr) · [국토교통부 건축HUB 건축물대장정보 서비스](https://www.data.go.kr/data/15134735/openapi.do)
+
 ## 진행 상황
 
 | 항목 | 상태 |
@@ -252,8 +278,8 @@ python -m pytest tests -q
 | 규칙 엔진 R1~R10 | 완료 (가상 사례 1건으로 확인) |
 | 문의 분류·배정 에이전트 | 완료 (시연 문의 14건으로 확인) |
 | 검토함 화면 | 완료 |
-| 서류 판독 (계약서·등기부 항목 추출) | 예정 |
-| 공공데이터 연동 | 예정 |
+| 서류 판독 | 단어·쪽·좌표·신뢰도 조회. 계약서·등기부 필드 자동 반영은 후속 작업 |
+| 건축물대장 표제부 조회 | 지번·법정동코드로 주소·동·주용도 조회 |
 | 실제 발송 | 범위 밖 (모의 발송만) |
 
 ---

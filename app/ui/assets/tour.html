@@ -1,0 +1,210 @@
+<section id="lease-features" class="lease-tour" aria-labelledby="tour-title" tabindex="-1"
+         style="--case-page: url(data:image/png;base64,__CASE_PAGE__)">
+  <div class="tour-stage">
+    <div class="tour-guide">
+      <p class="tour-case">가상 사례 · CASE-01</p>
+      <h2 id="tour-title">보증금 문의 처리 과정</h2>
+      <nav aria-label="문의 처리 단계">
+        <a href="#case-contract" aria-current="step">계약서 확인
+          <span>계약서 1쪽에서 보증금이 적힌 위치를 찾습니다.</span>
+        </a>
+        <a href="#case-intent">AI 문의 분류
+          <span>AI가 문의 유형을 분류하면 규칙에 따라 검토 경로가 정해집니다.</span>
+        </a>
+        <a href="#case-draft">회신 초안 대조
+          <span>회신에 적힌 금액을 원문의 임대차보증금 행과 비교합니다.</span>
+        </a>
+        <a href="#case-approval">담당자 승인
+          <span>담당자가 근거와 문구를 확인하고 회신을 승인합니다.</span>
+        </a>
+      </nav>
+      <a class="tour-skip" href="#lease-status" target="_self">문의 처리 현황으로 이동 <span aria-hidden="true">↓</span></a>
+    </div>
+
+    <div class="tour-scenes">
+      <article id="case-contract" class="tour-scene" aria-label="계약서 확인">
+        <div class="tour-sheet">
+          <div class="sheet-title"><i class="paper-icon" aria-hidden="true"></i>주택 임대차계약서<small>1쪽</small></div>
+          <div class="page-window" role="img" aria-label="계약서 1쪽 보증금과 차임 표에서 임대차보증금 150,000,000원 강조">
+            <div class="case-page"><i class="amount-mark"></i></div>
+          </div>
+          <div class="sheet-value"><span>임대차보증금</span><strong>150,000,000원</strong></div>
+        </div>
+      </article>
+
+      <article id="case-intent" class="tour-scene" aria-label="AI 문의 분류">
+        <div class="tour-sheet">
+          <div class="tour-label">이용자 문의</div>
+          <blockquote>이사 준비표의 첫 칸을 채우고 있어요.<br><mark>임대차보증금</mark> 항목 하나만 알려 주세요.</blockquote>
+          <dl class="route-facts">
+            <div><dt>AI 분류</dt><dd>서류 내용 확인</dd></div>
+            <div><dt>확인할 항목</dt><dd>임대차보증금</dd></div>
+            <div><dt>규칙에 따른 배정</dt><dd>일반 회신 검토</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article id="case-draft" class="tour-scene" aria-label="회신 초안 대조">
+        <div class="tour-sheet">
+          <div class="tour-label">회신 초안</div>
+          <p class="tour-reply">계약서의 임대차보증금은 <strong>150,000,000원</strong>입니다.</p>
+          <button type="button" class="tour-citation" aria-haspopup="dialog">
+            <i class="paper-icon" aria-hidden="true"></i>계약서 1쪽 · 임대차보증금 <span aria-hidden="true">↗</span>
+          </button>
+          <div class="page-window excerpt" role="img" aria-label="계약서 원문의 임대차보증금 150,000,000원">
+            <div class="case-page"><i class="amount-mark"></i></div>
+          </div>
+        </div>
+      </article>
+
+      <article id="case-approval" class="tour-scene" aria-label="담당자 승인">
+        <div class="tour-sheet">
+          <div class="approval-state" role="status">
+            <span class="tour-label">담당자 검토</span>
+            <strong>승인 대기</strong>
+          </div>
+          <p class="tour-reply">계약서의 임대차보증금은 <strong>150,000,000원</strong>입니다.</p>
+          <button type="button" class="tour-citation" aria-haspopup="dialog">
+            <i class="paper-icon" aria-hidden="true"></i>계약서 1쪽 · 임대차보증금 <span aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="tour-approve">승인 체험하기</button>
+          <small>승인 결과는 이 예시에서만 표시됩니다.</small>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <dialog class="tour-source" aria-label="가상 계약서 원문">
+    <div class="sheet-title">주택 임대차계약서 · 1쪽<button type="button" aria-label="원문 닫기">×</button></div>
+    <div class="case-page" role="img" aria-label="CASE-01 계약서 원문. 임대차보증금 150,000,000원.">
+      <i class="amount-mark"></i>
+    </div>
+  </dialog>
+</section>
+<script>
+(() => {
+  const tour = document.querySelector('#lease-features');
+  if (!tour || tour.dataset.ready) return;
+  const stage = tour.querySelector('.tour-stage');
+  const steps = [...tour.querySelectorAll('nav a')];
+  const scenes = [...tour.querySelectorAll('.tour-scene')];
+  const scroller = tour.closest('[data-testid="stMain"]') || document.scrollingElement;
+  const dialog = tour.querySelector('dialog');
+  const approve = tour.querySelector('.tour-approve');
+  const wide = matchMedia('(min-width: 800px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)');
+  const controller = new AbortController();
+  const options = {signal: controller.signal};
+  let active = -1;
+  let frame = 0;
+
+  function select(index) {
+    if (index === active) return;
+    active = index;
+    scenes.forEach((scene, i) => {
+      scene.inert = wide.matches && i !== index;
+      scene.classList.toggle('current', i === index);
+      if (i === index) steps[i].setAttribute('aria-current', 'step');
+      else steps[i].removeAttribute('aria-current');
+    });
+  }
+
+  // Let the native scroll container move freely. The sticky stage spans four equal intervals.
+  function travel() {
+    const top = parseFloat(getComputedStyle(stage).top);
+    const distance = tour.getBoundingClientRect().top - top;
+    return {distance, range: Math.max(1, tour.offsetHeight - stage.offsetHeight)};
+  }
+
+  function sync() {
+    frame = 0;
+    if (!wide.matches) return;
+    const {distance, range} = travel();
+    const position = Math.floor(-distance / range * scenes.length);
+    select(Math.max(0, Math.min(scenes.length - 1, position)));
+  }
+
+  function schedule() {
+    if (!frame && wide.matches) frame = requestAnimationFrame(sync);
+  }
+
+  function goTo(index) {
+    if (wide.matches) {
+      const {distance, range} = travel();
+      const offset = index === 0 ? 0 : (index + 0.35) / scenes.length;
+      scroller.scrollBy({top: distance + offset * range, behavior: 'instant'});
+      select(index);
+    } else {
+      scenes[index].scrollIntoView({block: 'center'});
+    }
+  }
+
+  function layout() {
+    tour.classList.toggle('pinned', wide.matches);
+    active = -1;
+    if (wide.matches) sync();
+    else select(0);
+  }
+
+  steps.forEach((step, index) => step.addEventListener('click', event => {
+    event.preventDefault();
+    goTo(index);
+  }));
+
+  // Keep demo anchors out of the address bar so a rerun doesn't jump back to the tour.
+  scroller.addEventListener('click', event => {
+    if (event.target.closest('.st-key-home_shortcuts button')) {
+      scroller.scrollTo({top: 0, behavior: 'instant'});
+      return;
+    }
+    const link = event.target.closest('.tour-link, .tour-skip');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({block: 'start'});
+    target.focus({preventScroll: true});
+  }, options);
+
+  tour.querySelectorAll('.tour-citation').forEach(button => {
+    button.addEventListener('click', () => {
+      dialog.showModal();
+      const mark = dialog.querySelector('.amount-mark');
+      const center = mark.getBoundingClientRect().top + mark.offsetHeight / 2;
+      dialog.scrollTop += center - dialog.getBoundingClientRect().top - dialog.clientHeight / 2;
+    });
+  });
+  dialog.querySelector('button').addEventListener('click', () => dialog.close());
+
+  approve.addEventListener('click', () => {
+    const approved = tour.classList.toggle('approved');
+    tour.querySelector('.approval-state strong').textContent = approved ? '승인 완료' : '승인 대기';
+    approve.textContent = approved ? '처음부터 다시 보기' : '승인 체험하기';
+    if (!approved) {
+      goTo(0);
+      if (wide.matches) steps[0].focus({preventScroll: true});
+    }
+  });
+
+  const highlights = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.target.classList.toggle('in-view', entry.isIntersecting);
+    }
+  }, {threshold: 0.5});
+  tour.querySelectorAll('.page-window').forEach(view => highlights.observe(view));
+
+  // Streamlit removes the home panel on tab changes.
+  const removal = new MutationObserver(() => {
+    if (tour.isConnected) return;
+    controller.abort();
+    cancelAnimationFrame(frame);
+    highlights.disconnect();
+    removal.disconnect();
+  });
+  removal.observe(scroller, {childList: true, subtree: true});
+  tour.dataset.ready = 'true';
+  scroller.addEventListener('scroll', schedule, {...options, passive: true});
+  window.addEventListener('resize', schedule, options);
+  wide.addEventListener('change', layout, options);
+  layout();
+})();
+</script>

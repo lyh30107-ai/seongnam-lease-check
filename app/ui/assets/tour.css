@@ -1,0 +1,152 @@
+/* 가상 계약서 한 건을 설명하는 홈 시연 */
+.lease-tour {
+  --stage-top: max(4.5rem, (100svh - 32rem) / 2);
+  margin-top: clamp(2.4rem, 5vw, 4.8rem); color: #1f3028;
+  scroll-margin-top: 5rem; word-break: keep-all; letter-spacing: -.025em;
+}
+.tour-guide { padding-inline: clamp(.1rem, 2.6vw, 2.75rem) 0; }
+.tour-guide .tour-case { color: #426653; font-weight: 600; font-size: .85rem; margin: 0 0 .65rem; }
+.lease-tour #tour-title {
+  color: #1d2c23; font-size: clamp(1.7rem, 2.9vw, 2.65rem); line-height: 1.22;
+  letter-spacing: -.06em; padding: 0; margin: 0 0 1.75rem;
+}
+.lease-tour nav { display: none; }
+.lease-tour a { text-decoration: none; }
+.lease-tour :is(a, button):focus-visible { outline: 2px solid #42785b; outline-offset: 4px; border-radius: .35rem; }
+.lease-tour .tour-skip { display: inline-block; color: #526658; font-size: .87rem; margin-bottom: 1rem; }
+.tour-skip span { display: inline-block; margin-left: .3rem; }
+.tour-scenes { display: grid; gap: 1.2rem; }
+.tour-scene {
+  position: relative; display: grid; align-content: center; justify-items: center;
+  padding: clamp(1.2rem, 4vw, 3.75rem); border-radius: 2rem; overflow: hidden;
+  scroll-margin-top: 4.5rem;
+}
+.lease-tour:not(.pinned) .tour-scene::before {
+  content: attr(aria-label); margin-bottom: 1.1rem; font-size: 1.28rem; font-weight: 700;
+}
+#case-contract { background: linear-gradient(140deg, #e8f1ed, #c5ded4); }
+#case-intent { background: linear-gradient(138deg, #edf1fa, #cedeea); }
+#case-draft { background: linear-gradient(130deg, #faf3e4, #ecdfc5); }
+#case-approval { background: linear-gradient(126deg, #eaf1dd, #cfdfbe); }
+
+/* 고정 구간 밖에서는 일반 문서처럼 스크롤한다. */
+.lease-tour.pinned { scroll-margin-top: var(--stage-top); }
+.lease-tour.pinned::after { content: ""; display: block; height: clamp(80rem, 210svh, 126rem); }
+.pinned .tour-stage {
+  position: sticky; top: var(--stage-top); display: grid; align-items: center;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 3%;
+}
+.pinned .tour-guide nav { display: grid; margin-bottom: 1.65rem; }
+.tour-guide nav a {
+  position: relative; padding: .9rem 0 .9rem 1.4rem;
+  color: #637069; font-size: clamp(1.1rem, 1.6vw, 1.38rem); line-height: 1.35; font-weight: 550;
+}
+.tour-guide nav a::before {
+  content: ""; position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
+  background: #e5eae4; border-radius: 2px;
+}
+.tour-guide nav :is(a[aria-current], a:hover) { color: #174e38; }
+.tour-guide nav a[aria-current] { font-weight: 730; }
+.tour-guide nav a[aria-current]::before { background: #287457; }
+.tour-guide nav span {
+  display: none; max-width: 20rem; color: #46574b; font-size: 1rem;
+  margin-top: .6rem; font-weight: 430; line-height: 1.65;
+}
+.tour-guide nav [aria-current] span { display: block; min-height: 3.3em; }
+.pinned .tour-skip { margin-bottom: 0; }
+.pinned .tour-scenes { min-height: clamp(29rem, 66svh, 35rem); }
+.pinned .tour-scene {
+  grid-area: 1 / 1; opacity: 0; visibility: hidden;
+  transition: opacity .35s ease, visibility 0s .35s;
+}
+.pinned .current { opacity: 1; visibility: visible; transition-delay: 0s; }
+.pinned .tour-sheet { transform: translateY(1.6rem) scale(.98); transition: transform .48s cubic-bezier(.2,.75,.25,1); }
+.pinned .current .tour-sheet { transform: none; }
+
+/* 원문과 초안 */
+.tour-sheet {
+  position: relative; width: min(100%, 31rem); min-width: 0;
+  padding: clamp(1.2rem, 2.55vw, 2.25rem); border: 1px solid #fff;
+  background: white; border-radius: 1.25rem; box-shadow: 0 18px 45px -15px #284a3838, 0 2px 7px #30443708;
+}
+.sheet-title, .sheet-value, .approval-state {
+  display: flex; align-items: center; gap: .8rem; font-weight: 680; line-height: 1.45;
+}
+.sheet-title { font-size: clamp(1rem, 1.5vw, 1.22rem); margin-bottom: 1.25rem; }
+.sheet-title small { margin-left: auto; color: #5c6e62; font-weight: 450; font-size: .86rem; }
+.lease-tour .paper-icon {
+  width: .85em; height: 1.1em; border-width: 1px; box-shadow: none;
+  transform: none; border-radius: .14rem; background: transparent; border-color: currentColor;
+}
+.lease-tour .paper-icon::before { background: currentColor; box-shadow: 0 .24em currentColor; }
+.page-window {
+  position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-block: 1px solid #e6eae5;
+}
+.case-page {
+  position: relative; width: 100%; aspect-ratio: 1429 / 2021;
+  background: white var(--case-page) no-repeat center / 100% 100%;
+}
+.page-window .case-page { width: 190%; left: -9%; transform: translateY(-33.8%); }
+.page-window.excerpt { aspect-ratio: 5.1 / 1; margin-top: 1.2rem; }
+.excerpt .case-page { transform: translateY(-38.1%); }
+/* CASE-01 계약서 1쪽의 저장된 CLOVA bbox에 작은 여백을 더한다. */
+.amount-mark {
+  position: absolute; left: 28.65546%; top: 42.78075%; width: 13.10925%; height: 1.60428%;
+  border-radius: 2px; background: rgb(22 163 104 / 14%); outline: 2px solid #17835e; outline-offset: 2px;
+}
+.sheet-value { justify-content: space-between; margin-top: 1.15rem; color: #4d6158; font-size: .94rem; }
+.sheet-value strong { color: #195940; letter-spacing: -.04em; font-size: clamp(1.22rem, 2.1vw, 1.8rem); }
+.tour-label { font-weight: 620; font-size: .94rem; color: #4a6051; }
+.tour-sheet :is(blockquote, .tour-reply) {
+  margin: .85rem 0 1.2rem; padding: 0; border: none; color: #1e2f27;
+  font-size: clamp(1.1rem, 1.68vw, 1.45rem); font-weight: 570; letter-spacing: -.035em; line-height: 1.55;
+}
+.tour-sheet mark { color: #1d4766; background: #dfedfb; border-radius: .2em; }
+.route-facts { margin: 0; }
+.route-facts div { display: flex; align-items: center; justify-content: space-between; padding: .84rem 0; border-top: 1px solid #e3e9eb; }
+.route-facts div:last-child { padding-bottom: 0; }
+.route-facts dt { color: #546574; font-size: .92rem; font-weight: 450; }
+.route-facts dd { margin: 0; font-weight: 640; color: #244b65; }
+.tour-reply strong { color: #1a6747; white-space: nowrap; }
+.lease-tour button { font: inherit; cursor: pointer; border: 0; letter-spacing: inherit; }
+.tour-sheet .tour-citation {
+  display: inline-flex; align-items: center; gap: .55rem; padding: .55rem .8rem;
+  font-size: .86rem; color: #26533f; background: #edf3ee; border-radius: .6rem;
+}
+.tour-citation:hover { background: #dfede3; }
+.approval-state { justify-content: space-between; }
+.approval-state strong { color: #80601a; font-size: .92rem; }
+.approved .approval-state strong { color: #116242; }
+.approved .approval-state strong::before { content: "✓ "; }
+.tour-sheet .tour-approve {
+  display: block; width: 100%; margin: 1.75rem 0 .7rem; border-radius: 2rem;
+  background: #223d2e; color: white; font-weight: 600; padding: .85rem;
+}
+.tour-sheet .tour-approve:hover { background: #2c634a; }
+.tour-approve + small { display: block; font-size: .82rem; text-align: center; color: #57675c; }
+.tour-source {
+  background: white; width: min(94vw, 47rem); max-height: 88svh; padding: 0;
+  border: none; border-radius: 1rem; color: #1d3528; overscroll-behavior: contain;
+}
+.tour-source::backdrop { background: rgb(19 33 26 / 48%); }
+.tour-source .sheet-title {
+  position: sticky; top: 0; z-index: 1; justify-content: space-between; margin: 0;
+  padding: .8rem 1.3rem; background: white; border-bottom: 1px solid #dde6de;
+}
+.tour-source button { width: 2.25rem; height: 2.25rem; border-radius: 50%; font-size: 1.25rem; color: inherit; background: #edf3ee; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes reveal-amount {
+    from { clip-path: inset(-6px 101% -6px -6px); }
+    to { clip-path: inset(-6px); }
+  }
+  .tour-scene:not([inert]) .in-view .amount-mark { animation: reveal-amount .5s .12s both; }
+}
+@media (max-width: 799px) {
+  .lease-tour { margin-top: 1.65rem; }
+  .tour-guide { padding: 0; }
+  .lease-tour #tour-title { margin-bottom: .7rem; }
+  .tour-scene { border-radius: 1.35rem; padding: 1.3rem .8rem; }
+  .tour-sheet { padding: 1rem; border-radius: 1rem; }
+  .sheet-value { font-size: .82rem; }
+  .tour-sheet .tour-citation { font-size: .8rem; }
+}

@@ -5,4 +5,6 @@ numpy
 pyyaml
 openai
 pytest
-streamlit>=1.50
+streamlit>=1.55
+requests>=2.31,<3
+pypdf>=5
