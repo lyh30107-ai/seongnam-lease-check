@@ -22,6 +22,7 @@ from app.core.agent.store import ACTIONS  # noqa: E402
 from app.core.rag.answer import CHAT_MODEL  # noqa: E402
 from app.core.rag.index import get_kb  # noqa: E402
 from app.core.rules.models import CheckInput  # noqa: E402
+from app.ui.lookups import show_lookups  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
 ASSETS = ROOT / "app" / "ui" / "assets"
@@ -361,8 +362,8 @@ def main() -> None:
     st.html(ASSETS / "workspace.css")
     st.html('<div class="lease-wordmark"><span aria-hidden="true"></span>성남 임대차</div>')
 
-    home, tab_review, tab_ops, tab_roles = st.tabs(
-        ["홈", "문의 검토", "운영 현황", "처리 절차"], key="workspace_view", on_change="rerun"
+    home, tab_review, tab_lookup, tab_ops, tab_roles = st.tabs(
+        ["홈", "문의 검토", "서류 조회", "운영 현황", "처리 절차"], key="workspace_view", on_change="rerun"
     )
     if home.open:
         with home:
@@ -374,6 +375,9 @@ def main() -> None:
             intake()
         with right.container(border=True, key="review_desk"):
             review()
+    with tab_lookup:
+        workspace_heading("서류 조회", "문서에서 읽은 주소로 건축물대장 표제부를 확인하세요.", "documents")
+        show_lookups()
     with tab_ops:
         st.header("운영 현황")
         workspace_settings(client, embed_query)
