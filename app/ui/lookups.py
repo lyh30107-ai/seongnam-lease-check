@@ -4,6 +4,8 @@ import os
 
 import streamlit as st
 from streamlit.errors import StreamlitSecretNotFoundError
+from app.core.postcode import selected_address
+from app.ui.address_picker_component import pick_address
 
 from app.core.lookups import (ADDRESS_PAGE_SIZE, MAX_OCR_BYTES, PAGE_SIZE, LookupError,
                               document_addresses, document_buildings, lookup_ledger, matching_buildings, ocr_address_lines,
@@ -139,11 +141,35 @@ def reset_address_search(prefix=""):
 
 def new_keyword(prefix=""):
     reset_address_search(prefix)
+    st.session_state.pop(prefix + "picker_query", None)
     st.session_state[prefix + "address_page"] = 1
     st.session_state.pop(prefix + "address_pages", None)
 
 
 def find_parcel(key, keyword, prefix=""):
+    providers = ["카카오 우편번호", "행안부 주소정보 API"] if key else ["카카오 우편번호"]
+    provider = st.radio("주소 검색 서비스", providers, horizontal=True, key=prefix + "provider",
+                        on_change=new_keyword, args=(prefix,))
+    if provider == "카카오 우편번호":
+        if st.button("카카오에서 실시간 주소 찾기", key=prefix + "open_picker", type="primary",
+                     disabled=not keyword, help="현재 검색어를 카카오 우편번호 서비스에 보냅니다."):
+            reset_ledger(prefix)
+            st.session_state[prefix + "picker_query"] = keyword
+            st.session_state[prefix + "picker_version"] = st.session_state.get(prefix + "picker_version", 0) + 1
+        if not keyword or st.session_state.get(prefix + "picker_query") != keyword:
+            return None
+        selection = pick_address(keyword, key=f"{prefix}live_postcode_{st.session_state[prefix + 'picker_version']}")
+        if not selection:
+            return None
+        try:
+            address = selected_address(selection, keyword)
+        except LookupError as error:
+            st.warning(str(error))
+            return None
+        st.caption("카카오 우편번호 · 실시간 선택")
+        st.text(address.road)
+        return selected_parcel(address)
+
     pages = st.session_state.get(prefix + "address_pages", 1)
     page = 1
     if pages > 1:
@@ -180,7 +206,10 @@ def find_parcel(key, keyword, prefix=""):
                           placeholder="주소를 선택하세요")
     if choice not in labels:
         return None
-    address = matches[labels.index(choice)]
+    return selected_parcel(matches[labels.index(choice)])
+
+
+def selected_parcel(address):
     try:
         parcel = address.ledger_args()
     except LookupError as error:
@@ -208,11 +237,9 @@ def ledger_panel():
     address_key = setting("JUSO_API_KEY")
     if not key:
         st.info("실시간 조회를 사용하려면 건축HUB 건축물대장정보 서비스 활용을 신청하고 DATA_GO_KR_SERVICE_KEY를 설정하세요.")
-    mode = st.radio("필지 선택 방법", ["주소 검색", "지번 직접 입력"], index=0 if address_key else 1,
+    mode = st.radio("필지 선택 방법", ["주소 검색", "지번 직접 입력"],
                     horizontal=True, on_change=reset_ledger)
     if mode == "주소 검색":
-        if not address_key:
-            st.info("주소 검색을 사용하려면 JUSO_API_KEY를 설정하세요.")
         keyword = st.text_input("도로명주소 또는 건물명", placeholder="예: 성남시 중원구 성남대로 997",
                                 key="address_keyword", on_change=new_keyword).strip()
         parcel = find_parcel(address_key, keyword)
@@ -249,8 +276,8 @@ def document_ledger_panel():
                               placeholder="문서에서 해당 동을 확인해 주세요",
                               key=f"doc_target_{st.session_state.document_identity[1]}_{selected}")
     address_key, ledger_key = setting("JUSO_API_KEY"), setting("DATA_GO_KR_SERVICE_KEY")
-    if not address_key or not ledger_key:
-        st.info("실시간 주소 검색과 표제부 조회에는 JUSO_API_KEY와 DATA_GO_KR_SERVICE_KEY가 필요합니다.")
+    if not ledger_key:
+        st.info("건축물대장 표제부를 조회하려면 DATA_GO_KR_SERVICE_KEY가 필요합니다.")
     parcel = find_parcel(address_key, selected[1], "doc_")
     if parcel:
         show_ledger_result(ledger_key, parcel, "doc_", target, result_area)
