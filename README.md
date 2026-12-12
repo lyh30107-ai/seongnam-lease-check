@@ -246,12 +246,15 @@ python -m pytest tests -q
 
 **서류 조회 → 문서로 조회**에서 텍스트 PDF나 저장된 `tokens.json`을 열면 로컬에서 주소 후보와 쪽 번호를 확인할 수 있습니다. 스캔·사진은 개인정보를 가린 파일을 올리고 전송에 동의한 뒤 **스캔에서 글자 읽기**를 누르면 CLOVA로 보냅니다.
 
-주소 후보를 선택하고 **문서 주소 검색 → 건축물대장 확인**을 누르면 해당 필지의 건물명·동·주용도를 볼 수 있습니다. 주소만 알고 있다면 **주소로 조회**에서 도로명주소를 검색하거나 지번을 직접 입력하세요.
+주소 후보에서 **카카오에서 실시간 주소 찾기**를 누르면 브라우저가 표시된 검색어로 카카오 우편번호 서비스를 엽니다. 주소를 선택하고 **건축물대장 확인**을 누르면 건축HUB에서 해당 필지의 표제부를 조회합니다. 도로명주소에 지번이 여러 개 연결되어 있으면 해당 지번을 직접 선택합니다. [카카오 우편번호 서비스 가이드](https://postcode.map.kakao.com/guide)
+
+**행안부 주소정보 API**를 선택하면 Streamlit 서버에 저장된 승인키로 검색합니다. 해당 서버의 연결이 실패하면 기존 성남시 공동주택 자료에서 도로명과 건물번호를 대조합니다. **주소로 조회**에서는 서류 없이 같은 검색 기능이나 지번 직접 입력을 사용할 수 있습니다.
 
 | 기능 | 서버 설정 |
 |---|---|
 | CLOVA General OCR | `CLOVA_OCR_INVOKE_URL`, `CLOVA_OCR_SECRET` |
-| 도로명주소 검색 | `JUSO_API_KEY` |
+| 카카오 우편번호 검색 | 별도 키 없이 브라우저에서 실행 |
+| 행안부 주소정보 API 검색 | `JUSO_API_KEY` |
 | 건축물대장 표제부 | `DATA_GO_KR_SERVICE_KEY` |
 
 로컬에서는 환경변수를 설정하거나 [설정 예시](.streamlit/secrets.toml.example)를 `.streamlit/secrets.toml`로 복사해 값을 입력한 뒤 앱을 다시 시작합니다. 공개 앱에서는 Streamlit Community Cloud의 앱 설정에서 **Secrets**에 같은 이름으로 등록합니다. [Streamlit Secrets 안내](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management)

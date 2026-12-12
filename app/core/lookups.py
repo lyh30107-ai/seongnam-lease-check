@@ -49,7 +49,7 @@ def _transport_reason(error):
         (http.client.RemoteDisconnected, "응답 전 원격 연결 종료"),
         (ConnectionResetError, "연결 재설정"),
         (ConnectionRefusedError, "서버 연결 거부"),
-        (requests.exceptions.ConnectTimeout, "연결 시간 초과"),
+        (requests.exceptions.ConnectTimeout, "TCP 연결 시간 초과 (business.juso.go.kr:443, 5초)"),
         (requests.exceptions.ReadTimeout, "응답 대기 시간 초과"),
         ((TimeoutError, requests.Timeout), "시간 초과"),
         ((ssl.SSLError, requests.exceptions.SSLError), "TLS 연결 실패"),

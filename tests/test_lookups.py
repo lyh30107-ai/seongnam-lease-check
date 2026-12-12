@@ -145,7 +145,7 @@ def test_address_connection_timeout_uses_official_parcel_and_live_ledger(monkeyp
                      "items": {"item": {"dongNm": "918", "bldNm": "판교원마을", "mainPurpsCdNm": "공동주택"}}}}})
     monkeypatch.setattr(requests, "request", request)
     matches, total = lookups.search_addresses("unit", "서판교로 29")
-    assert total == 1 and matches[0].fallback_reason == "주소정보 API · 연결 시간 초과"
+    assert total == 1 and "TCP 연결 시간 초과 (business.juso.go.kr:443, 5초)" in matches[0].fallback_reason
     rows, _ = lookups.lookup_ledger("unit", *matches[0].ledger_args())
     row, = lookups.matching_buildings(rows, "918")
     assert (row["건물명"], row["주용도"]) == ("판교원마을", "공동주택")
