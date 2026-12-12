@@ -169,6 +169,9 @@ def find_parcel(key, keyword, prefix=""):
     if not matches:
         st.info("주소 검색 결과가 0건입니다." if total == 0 else f"전체 {total}건입니다. 이전 검색 페이지를 선택해 주세요.")
         return None
+    if matches[0].fallback_reason:
+        st.caption(f"{matches[0].fallback_reason}. 한국부동산원 성남시 공동주택 주소 자료"
+                   " (2026-08-31 기준)에서 도로명과 건물번호를 대조했습니다.")
     pages = (total + ADDRESS_PAGE_SIZE - 1) // ADDRESS_PAGE_SIZE
     st.caption(f"주소 검색 결과 {total}건" + (f" · {page}/{pages}쪽" if pages > 1 else ""))
     labels = [f"{match.road} · {match.lot}" for match in matches]

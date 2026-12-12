@@ -1,8 +1,11 @@
 """CLOVA General OCR 및 건축HUB 표제부 조회. 응답 본문과 인증 정보는 로깅하지 않는다."""
 import io
+import http.client
 import json
 import math
 import re
+import socket
+import ssl
 import time
 import uuid
 from dataclasses import dataclass
@@ -11,6 +14,8 @@ from urllib.parse import unquote, urlsplit
 import requests
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
+
+from app.core.address_index import find_addresses
 
 
 ADDRESS_URL = "https://business.juso.go.kr/addrlink/addrLinkApi.do"
@@ -24,11 +29,46 @@ class LookupError(ValueError):
     pass
 
 
+class AddressUnavailable(LookupError):
+    """The address provider did not deliver a usable HTTP response."""
+
+
+def _transport_reason(error):
+    # Classify the exception chain without exposing request bodies, keys or URLs.
+    current = error
+    seen = set()
+    reasons = []
+    while isinstance(current, BaseException) and id(current) not in seen:
+        seen.add(id(current))
+        reasons.append(current)
+        current = (getattr(current, "reason", None) or current.__cause__ or current.__context__
+                   or (current.args[0] if current.args else None))
+    categories = (
+        (ssl.SSLCertVerificationError, "TLS 인증서 검증 실패"),
+        (socket.gaierror, "DNS 이름 조회 실패"),
+        (http.client.RemoteDisconnected, "응답 전 원격 연결 종료"),
+        (ConnectionResetError, "연결 재설정"),
+        (ConnectionRefusedError, "서버 연결 거부"),
+        (requests.exceptions.ConnectTimeout, "연결 시간 초과"),
+        (requests.exceptions.ReadTimeout, "응답 대기 시간 초과"),
+        ((TimeoutError, requests.Timeout), "시간 초과"),
+        ((ssl.SSLError, requests.exceptions.SSLError), "TLS 연결 실패"),
+        (requests.exceptions.ProxyError, "프록시 연결 실패"),
+    )
+    return next((label for kind, label in categories if any(isinstance(e, kind) for e in reasons)),
+                "네트워크 전송 실패")
+
+
 def _call(method, url, **options):
     try:
-        response = requests.request(method, url, timeout=(5, 60), allow_redirects=False, **options)
-    except requests.RequestException:
+        timeout = (5, 12) if url == ADDRESS_URL else (5, 60)
+        response = requests.request(method, url, timeout=timeout, allow_redirects=False, **options)
+    except requests.RequestException as error:
+        if url == ADDRESS_URL:
+            raise AddressUnavailable(f"주소정보 API · {_transport_reason(error)}") from None
         raise LookupError("기관 서버에 연결하지 못했습니다. 연결 상태를 확인해 주세요.") from None
+    if url == ADDRESS_URL and response.status_code in (502, 503, 504):
+        raise AddressUnavailable(f"주소정보 API · HTTP {response.status_code}")
     if response.status_code != 200:
         help_text = {401: "인증 설정을 확인해 주세요.", 403: "키와 서비스 이용 권한을 확인해 주세요.",
                      429: "호출 한도를 확인해 주세요."}.get(response.status_code, "기관의 응답 상태를 확인해 주세요.")
@@ -212,6 +252,7 @@ class AddressMatch:
     lot_type: str
     main_no: str
     sub_no: str
+    fallback_reason: str = ""
 
     def ledger_args(self):
         if (not re.fullmatch(r"[0-9]{10}", self.code) or self.lot_type not in {"0", "1"}
@@ -226,8 +267,16 @@ def search_addresses(key, keyword, page=1):
         raise LookupError("도로명주소 검색 승인키(JUSO_API_KEY)를 설정해 주세요.")
     if not keyword.strip() or page < 1:
         raise LookupError("검색할 도로명주소나 건물명을 입력해 주세요.")
-    payload = _call("POST", ADDRESS_URL, data={"confmKey": key.strip(), "keyword": keyword.strip(),
-                    "currentPage": page, "countPerPage": ADDRESS_PAGE_SIZE, "resultType": "json", "hstryYn": "N"})
+    try:
+        payload = _call("POST", ADDRESS_URL, data={"confmKey": key.strip(), "keyword": keyword.strip(),
+                        "currentPage": page, "countPerPage": ADDRESS_PAGE_SIZE, "resultType": "json", "hstryYn": "N"})
+    except AddressUnavailable as error:
+        indexed = find_addresses(keyword, seongnam_scope=True)
+        if not indexed:
+            raise LookupError(f"{error}. 성남시 공동주택 주소 자료에서도 일치하는 도로명과 건물번호를 찾지 못했습니다.") from None
+        start = (page - 1) * ADDRESS_PAGE_SIZE
+        return [AddressMatch(row.road, row.lot, "", row.code, row.lot_type, row.main_no, row.sub_no, str(error))
+                for row in indexed[start:start + ADDRESS_PAGE_SIZE]], len(indexed)
     try:
         result = payload["results"]
         common = result["common"]
