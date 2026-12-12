@@ -1,7 +1,5 @@
-# 원본 PDF와 임베딩은 저장소에 올리지 않는다
+# 원본 PDF는 저장소에 올리지 않는다
 app/data/knowledge/raw/
-app/data/knowledge/embeddings.npy
-app/data/knowledge/embedding_ids.json
 __pycache__/
 .env
 # 검토함 화면이 쓰는 로컬 DB

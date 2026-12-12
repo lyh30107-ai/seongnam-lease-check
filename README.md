@@ -220,7 +220,7 @@ pip install -r requirements-rag.txt
 | `OPENAI_API_KEY` | 분류, 초안 작성, 임베딩 |
 | `OPENAI_CHAT_MODEL` | 분류·초안 모델 (선택, 기본 `gpt-6.2-astra`) |
 
-임베딩 색인은 저장소에 올리지 않으므로 처음 한 번 만듭니다.
+임베딩 색인(`app/data/knowledge/embeddings.npy`, `embedding_ids.json`)은 저장소에 들어 있습니다. 지식베이스 조각을 다시 만들었을 때만 색인도 다시 만듭니다.
 
 ```bash
 python -m scripts.kb.build_index
