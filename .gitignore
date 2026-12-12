@@ -2,6 +2,7 @@
 app/data/knowledge/raw/
 __pycache__/
 .env
+.streamlit/secrets.toml
 # 검토함 화면이 쓰는 로컬 DB
 app/data/inbox.sqlite
 # 한국부동산원 사례집 요약: 재사용 조건을 확인하기 전까지 올리지 않는다
