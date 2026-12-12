@@ -10,6 +10,7 @@ import yaml
 from kiwipiepy import Kiwi
 from rank_bm25 import BM25Okapi
 
+from app.core.rag.embedding import EMBEDDING_DIM
 from app.core.rag.schema import Chunk, read_jsonl
 
 KB_DIR = Path(__file__).resolve().parents[2] / "data" / "knowledge"
@@ -58,7 +59,10 @@ class KnowledgeBase:
         if emb_path.exists() and ids_path.exists():
             ids = json.loads(ids_path.read_text(encoding="utf-8"))
             if ids == [c.id for c in self.chunks]:
-                self.embeddings = np.load(emb_path)
+                matrix = np.load(emb_path)
+                # 다른 임베딩 모델로 만든 파일(벡터 길이가 다름)은 질문 벡터와 비교할 수 없으므로 쓰지 않는다
+                if matrix.ndim == 2 and matrix.shape[1] == EMBEDDING_DIM:
+                    self.embeddings = matrix
 
 
 @lru_cache(maxsize=1)

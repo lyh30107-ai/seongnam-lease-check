@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass
 
 from app.core.agent.models import AI, CATEGORIES, CHECK, DOCUMENT, GENERAL, OUT_OF_SCOPE, RULE, URGENT
+from app.core.rag.chat import complete
 
 SYSTEM_PROMPT = f"""너는 전·월세 계약 점검 서비스의 운영팀에서 이용자 문의를 종류별로 나누는 일을 한다.
 문의를 읽고 아래 다섯 가지 중 하나를 고른다. 답변은 쓰지 않는다.
@@ -64,11 +65,9 @@ def classify(text: str, client=None, model: str | None = None, has_case: bool = 
         return classify_by_rule(text, has_case)
     try:
         note = "서류가 함께 접수됨" if has_case else "서류 없음"
-        response = client.chat.completions.create(
-            model=model, temperature=0, response_format=RESPONSE_FORMAT,
-            messages=[{"role": "system", "content": SYSTEM_PROMPT},
-                      {"role": "user", "content": f"<문의>{text}</문의>\n<첨부>{note}</첨부>"}])
-        data = json.loads(response.choices[0].message.content)
+        data = json.loads(complete(client, model, [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": f"<문의>{text}</문의>\n<첨부>{note}</첨부>"}], RESPONSE_FORMAT))
         if data["category"] not in CATEGORIES:
             raise ValueError(data["category"])
         return Classification(data["category"], AI, data["reason"].strip(), urgent)

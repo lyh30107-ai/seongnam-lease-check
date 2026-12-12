@@ -171,8 +171,8 @@ flowchart TB
 | 영역 | 사용 기술 |
 |---|---|
 | 화면 | Streamlit |
-| LLM | OpenAI API (분류·초안, JSON 스키마 고정 출력) |
-| 근거 검색 | 낱말 검색(BM25, Kiwi 형태소 분석) + 임베딩 검색 |
+| LLM | OpenAI API `gpt-6.2-astra` (분류·초안, JSON 스키마 고정 출력) |
+| 근거 검색 | 낱말 검색(BM25, Kiwi 형태소 분석) + 임베딩 검색(`text-embedding-3-large`) |
 | 규칙 엔진·초안 검사 | Python |
 | 저장 | SQLite |
 | 테스트 | pytest |
@@ -218,7 +218,7 @@ pip install -r requirements-rag.txt
 | 환경변수 | 용도 |
 |---|---|
 | `OPENAI_API_KEY` | 분류, 초안 작성, 임베딩 |
-| `OPENAI_CHAT_MODEL` | 분류·초안 모델 (선택, 기본 `gpt-5.4-mini`) |
+| `OPENAI_CHAT_MODEL` | 분류·초안 모델 (선택, 기본 `gpt-6.2-astra`) |
 
 임베딩 색인은 저장소에 올리지 않으므로 처음 한 번 만듭니다.
 

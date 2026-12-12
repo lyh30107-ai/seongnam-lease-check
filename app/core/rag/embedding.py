@@ -6,7 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-EMBEDDING_MODEL = "text-embedding-3-small"
+EMBEDDING_MODEL = "text-embedding-3-large"
+EMBEDDING_DIM = 3072     # 이 모델이 내는 벡터 길이. 저장된 임베딩 파일이 다른 모델로 만든 것인지 가려내는 데 쓴다
 BATCH = 100
 ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 

@@ -134,3 +134,45 @@ def test_answer_lists_glossary_terms_it_used():
     result = answer("근저당이 뭐예요?", client=FakeClient(reply))
     assert result.found and "geunjeodang" in {t.key for t in result.terms}
     assert "**용어 풀이**" in result.to_markdown()
+
+
+def test_model_that_rejects_temperature_is_called_again_without_it(monkeypatch):
+    """gpt-6.2-astra처럼 temperature=0을 받지 않는 모델도 호출이 끊기지 않아야 한다."""
+    from app.core.rag import chat
+
+    class Rejected(Exception):
+        pass
+
+    calls = []
+
+    def create(**kwargs):
+        calls.append(kwargs)
+        if "temperature" in kwargs:
+            raise Rejected("Unsupported value: 'temperature' does not support 0 with this model.")
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="{}"))])
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    monkeypatch.setattr(chat, "BadRequestError", Rejected)
+    monkeypatch.setattr(chat, "_NO_TEMPERATURE", set())
+
+    assert chat.complete(client, "model-x", [], {}) == "{}"
+    assert ["temperature" in c for c in calls] == [True, False]
+    # 한 번 거절한 모델에는 다시 묻지 않는다
+    assert chat.complete(client, "model-x", [], {}) == "{}"
+    assert ["temperature" in c for c in calls] == [True, False, False]
+
+
+def test_stored_embeddings_from_another_model_are_ignored(tmp_path):
+    """벡터 길이가 다른(다른 모델로 만든) 임베딩 파일이 남아 있어도 검색이 깨지지 않고 낱말 검색으로 돈다."""
+    import shutil
+
+    import numpy as np
+
+    from app.core.rag.index import KB_DIR, KnowledgeBase
+
+    kb_dir = tmp_path / "knowledge"
+    shutil.copytree(KB_DIR, kb_dir, ignore=shutil.ignore_patterns("raw", "embeddings.npy", "embedding_ids.json"))
+    kb = KnowledgeBase(kb_dir)
+    np.save(kb_dir / "embeddings.npy", np.zeros((len(kb.chunks), 1536), dtype=np.float32))
+    (kb_dir / "embedding_ids.json").write_text(json.dumps([c.id for c in kb.chunks]), encoding="utf-8")
+    assert KnowledgeBase(kb_dir).embeddings is None

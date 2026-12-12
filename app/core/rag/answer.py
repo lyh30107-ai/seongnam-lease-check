@@ -16,14 +16,19 @@ import os
 import re
 from dataclasses import dataclass, field
 
+from app.core.rag.chat import complete
 from app.core.rag.contacts import Contact, all_contacts, fallback_contacts
 from app.core.rag.glossary import Term, terms_in
 from app.core.rag.index import KnowledgeBase
 from app.core.rag.retrieve import EmbedQuery, search
 from app.core.rag.schema import Chunk
 
-# 2026-12에 새 질문 25개로 비교: gpt-4o-mini는 형식 검사는 통과하지만 내용을 틀리게 옮긴 답이 여럿 있었고, gpt-5.4-mini는 없었다
-CHAT_MODEL = os.environ.get("OPENAI_CHAT_MODEL", "gpt-5.4-mini")
+# 2026-12에 새 질문 25개로 비교: gpt-4o-mini는 형식 검사는 통과하지만 내용을 틀리게 옮긴 답이 여럿 있었고, gpt-5.4-mini는 없었다.
+# 그 뒤 기본 모델을 gpt-6.2-astra로 올렸다. 환경변수 OPENAI_CHAT_MODEL로 바꿀 수 있다
+CHAT_MODEL = os.environ.get("OPENAI_CHAT_MODEL", "gpt-6.2-astra")
+# 모델에 넘기는 자료 조각 수. text-embedding-3-large로 바꾼 뒤 4개로는 기대한 조각이 5~6번째로 밀리는 질문이 생겨 6개로 늘렸다
+# (2026-12 측정, 상위에 기대 조각이 든 질문: 4개 89/94 → 6개 91/94)
+TOP_K = 6
 NOT_FOUND = "받은 자료에서는 이 질문에 답할 근거를 찾지 못했습니다. 아래 상담 창구에 문의해 보세요."
 SOURCES_ONLY = "답변을 자료와 맞게 쓰지 못했습니다. 관련된 자료를 아래에 그대로 보여 드리니 직접 확인해 주세요."
 NO_MODEL = "지금은 답변 생성 모델에 연결할 수 없어 관련된 자료만 보여 드립니다."
@@ -133,11 +138,10 @@ def check(answer_text: str, cited: list[Chunk], question: str = "") -> list[str]
 
 
 def _ask(client, model: str, messages: list[dict]) -> dict:
-    response = client.chat.completions.create(model=model, messages=messages, response_format=RESPONSE_FORMAT, temperature=0)
-    return json.loads(response.choices[0].message.content)
+    return json.loads(complete(client, model, messages, RESPONSE_FORMAT))
 
 
-def answer(question: str, *, client=None, model: str = CHAT_MODEL, k: int = 4,
+def answer(question: str, *, client=None, model: str = CHAT_MODEL, k: int = TOP_K,
            embed_query: EmbedQuery | None = None, kb: KnowledgeBase | None = None) -> Answer:
     """질문 하나에 답한다. client는 OpenAI() 인스턴스(안 주면 환경변수 OPENAI_API_KEY로 만든다)."""
     result = search(question, k=k, embed_query=embed_query, kb=kb)
