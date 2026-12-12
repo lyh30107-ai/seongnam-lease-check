@@ -133,6 +133,36 @@ def test_address_service_separates_no_matches_and_key_error(monkeypatch):
                 lookups.search_addresses("unit", "주소")
 
 
+def test_address_connection_timeout_uses_official_parcel_and_live_ledger(monkeypatch):
+    def request(method, url, **options):
+        if url == lookups.ADDRESS_URL:
+            raise requests.ConnectTimeout("private-request")
+        assert url == lookups.LEDGER_URL
+        p = options["params"]
+        assert (p["sigunguCd"], p["bjdongCd"], p["platGbCd"], p["bun"], p["ji"]) == (
+            "41135", "10800", "0", "0585", "0000")
+        return Reply({"response": {"header": {"resultCode": "00"}, "body": {"totalCount": 1,
+                     "items": {"item": {"dongNm": "918", "bldNm": "판교원마을", "mainPurpsCdNm": "공동주택"}}}}})
+    monkeypatch.setattr(requests, "request", request)
+    matches, total = lookups.search_addresses("unit", "서판교로 29")
+    assert total == 1 and matches[0].fallback_reason == "주소정보 API · 연결 시간 초과"
+    rows, _ = lookups.lookup_ledger("unit", *matches[0].ledger_args())
+    row, = lookups.matching_buildings(rows, "918")
+    assert (row["건물명"], row["주용도"]) == ("판교원마을", "공동주택")
+    with pytest.raises(lookups.LookupError, match="연결 시간 초과") as err:
+        lookups.search_addresses("unit", "서울특별시 서판교로 29")
+    assert "private-request" not in str(err.value)
+
+
+def test_snapshot_does_not_override_live_address_answer_or_rejected_key(monkeypatch):
+    monkeypatch.setattr(requests, "request", lambda *a, **kw: Reply(
+        {"results": {"common": {"errorCode": "0", "totalCount": "0"}}}))
+    assert lookups.search_addresses("unit", "서판교로 29") == ([], 0)
+    monkeypatch.setattr(requests, "request", lambda *a, **kw: Reply({}, 403))
+    with pytest.raises(lookups.LookupError, match="403"):
+        lookups.search_addresses("unit", "서판교로 29")
+
+
 def test_address_incomplete_parcel_is_not_sent_as_a_land_lot():
     match = lookups.AddressMatch("도로", "지번", "", "4113310600", "", "200", "0")
     with pytest.raises(lookups.LookupError, match="필지"):
