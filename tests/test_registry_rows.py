@@ -98,3 +98,17 @@ def test_synthetic_pdf_reuses_only_its_versioned_registry_evidence():
     assert [len(f["evidence_ids"]) for f in doc["registry_facts"]] == [2, 1]
     with pytest.raises(LookupError):
         read_registry_document(b"not a PDF", SAMPLE_REGISTRY.name)
+
+
+def test_heading_reread_requires_same_address_and_unit_on_every_page():
+    first = table(1, "갑구", [])
+    second = table(2, "갑구", [])
+    heading = first[1]["텍스트"]
+    second[1]["텍스트"] = heading.replace("제4층", "As")
+    result = extract_registry(first + second, "scan.pdf", "digest", "ocr", {(2, 2): heading})
+    assert result["unit"] == "22동 401호"
+    with pytest.raises(LookupError):
+        extract_registry(first + second, "scan.pdf", "digest", "ocr", {(2, 2): heading.replace("예시동 1", "예시동 2")})
+    second[1]["텍스트"] = heading.replace("401호", "402호")
+    with pytest.raises(LookupError):
+        extract_registry(first + second, "scan.pdf", "digest", "ocr", {(2, 2): heading})

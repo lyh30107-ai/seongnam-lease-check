@@ -15,8 +15,8 @@ from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
 from app.core.agent.attachments import _filename
-from app.core.lookups import LookupError, read_saved_tokens
-from app.core.registry_rows import extract_registry
+from app.core.lookups import LookupError, read_saved_tokens, ocr_word_lines
+from app.core.registry_rows import extract_registry, Row
 
 def _run(command, timeout):
     return subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -44,6 +44,23 @@ def _tesseract_pages(directory, count):
     if len(pages) != count:
         raise LookupError("모든 쪽을 렌더링하지 못했습니다.")
     return json.dumps({"pages": pages}).encode()
+
+
+def _read_heading_lines(directory, rows):
+    reads, line_counts = {}, {}
+    for page, words in ocr_word_lines(rows):
+        line_counts[page] = line_counts.get(page, 0) + 1
+        row = Row(page, line_counts[page], words)
+        if row.box[1] > .35 or "집합건물" not in row.text or not any(c.isdigit() for c in row.text):
+            continue
+        with Image.open(directory / f"page-{page}.png") as im:
+            w, h = im.size
+            x1, y1, x2, y2 = row.box
+            path = directory / "heading.png"
+            im.crop((max(0, int(x1*w)-4), max(0, int(y1*h)-3),
+                     min(w, int(x2*w)+4), min(h, int(y2*h)+3))).save(path)
+        reads[page, row.line] = _run(["tesseract", str(path), "stdout", "-l", "kor", "--psm", "7"], 10).decode().strip()
+    return reads
 
 
 def read_registry_pdf(data, filename):
@@ -76,9 +93,10 @@ def read_registry_pdf(data, filename):
             rows = read_saved_tokens(raw)
             if {row["쪽"] for row in rows} != set(range(1, count+1)):
                 raise LookupError("글자를 읽지 못한 쪽이 있습니다. 모든 쪽의 원문을 확인해 주세요.")
+            headings = _read_heading_lines(directory, rows) if engine == "Tesseract" else None
         except (subprocess.SubprocessError, OSError) as exc:
             raise LookupError("로컬 OCR을 완료하지 못했습니다. 실행 환경과 PDF를 확인해 주세요.") from exc
-        doc = extract_registry(rows, name, digest, f"로컬 OCR · {engine}")
+        doc = extract_registry(rows, name, digest, f"로컬 OCR · {engine}", headings)
         for item in doc["evidence"]:
             with Image.open(directory / f"page-{item['page']}.png") as im:
                 w, h = im.size
