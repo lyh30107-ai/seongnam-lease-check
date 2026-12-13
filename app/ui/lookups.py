@@ -7,7 +7,7 @@ from streamlit.errors import StreamlitSecretNotFoundError
 from app.core.agent.attachments import attachment_from_lines, attachment_from_rows
 from app.core.postcode import selected_address
 from app.ui.address_picker_component import pick_address
-from app.ui.registry import registry_upload
+from app.ui.registry import registry_upload, sample_registry
 
 from app.core.lookups import (ADDRESS_PAGE_SIZE, MAX_OCR_BYTES, PAGE_SIZE, LookupError,
                               document_addresses, document_buildings, lookup_ledger, matching_buildings, ocr_address_lines,
@@ -50,10 +50,13 @@ def ocr_panel():
     source, result = st.columns([2, 3], gap="medium")
     with source.container(border=True, key="document_source"):
         st.markdown("#### 원본 서류")
-        mode = st.radio("파일 종류", ["텍스트 PDF", "등기부 PDF", "스캔·사진", "저장된 판독 결과"], horizontal=True)
+        mode = st.radio("파일 종류", ["텍스트 PDF", "등기부 PDF", "가상 등기부", "스캔·사진", "저장된 판독 결과"], horizontal=True)
         local_pdf = mode == "텍스트 PDF"
         saved = mode == "저장된 판독 결과"
-        if mode == "등기부 PDF":
+        if mode == "가상 등기부":
+            st.write("CASE-03 · 근저당권 말소와 남은 채권최고액")
+            upload = None
+        elif mode == "등기부 PDF":
             upload = st.file_uploader("등기사항증명서 PDF", type=["pdf"], key="registry_pdf")
         elif local_pdf:
             upload = st.file_uploader("글자를 선택할 수 있는 PDF", type=["pdf"], key="text_document")
@@ -71,6 +74,10 @@ def ocr_panel():
                 except (OSError, ValueError, Image.DecompressionBombError, UnidentifiedImageError):
                     st.caption("미리보기를 표시할 수 없습니다.")
     with result.container(border=True, key="document_result"):
+        if mode == "가상 등기부":
+            doc = sample_registry("lookup")
+            attachment_button(doc)
+            return
         st.markdown("#### 등기부 판독" if mode == "등기부 PDF" else "#### 문서 판독")
         read_document(mode, upload, local_pdf, saved)
 

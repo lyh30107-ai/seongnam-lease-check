@@ -83,3 +83,18 @@ def test_empty_section_requires_explicit_original_row():
     doc = parse(page)
     assert "을구 기록사항 없음 · 채권최고액 기재 없음" in labels(doc)
     assert len(doc["registry_facts"][-1]["evidence_ids"]) == 1
+
+
+def test_synthetic_pdf_reuses_only_its_versioned_registry_evidence():
+    import hashlib
+    from app.core.registry_scan import SAMPLE_REGISTRY, read_registry_pdf
+
+    data = SAMPLE_REGISTRY.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    doc = read_registry_pdf(data, "renamed.pdf")
+    assert doc["saved_response"] and doc["unit"] == "103동 801호"
+    assert doc["filename"] == "renamed.pdf" and doc["doc_version_hash"] == digest
+    assert all(e["doc_version_hash"] == digest for e in doc["evidence"])
+    assert [len(f["evidence_ids"]) for f in doc["registry_facts"]] == [2, 1]
+    with pytest.raises(LookupError):
+        read_registry_pdf(b"not a PDF", SAMPLE_REGISTRY.name)
