@@ -1,0 +1,45 @@
+import base64
+
+import streamlit as st
+
+from app.core.lookups import LookupError
+from app.core.registry_scan import read_registry_pdf
+
+
+def registry_evidence(doc, key):
+    st.subheader("등기부 원문 근거", anchor=False)
+    st.caption(f"{doc['source']} · 파일 버전 {doc['doc_version_hash'][:12]}")
+    for message in doc["warnings"]:
+        st.warning(message)
+    facts = doc["registry_facts"]
+    selected = st.selectbox("원문에서 확인할 항목", range(len(facts)), format_func=lambda i: facts[i]["label"],
+                            key=f"registry-row-{key}-{doc['doc_version_hash']}")
+    by_id = {e["evidence_id"]: e for e in doc["evidence"]}
+    for ref in facts[selected]["evidence_ids"]:
+        item = by_id[ref]
+        st.caption(f"PDF {item['page']}쪽 · OCR {item['line']}행")
+        if item.get("image_png"):
+            st.image(base64.b64decode(item["image_png"]), width="content")
+        else:
+            st.caption("원문 위치 (0~1) " + ", ".join(f"{v:.3f}" for v in item["bbox"]))
+        st.text("원판독 · " + item["raw_text"])
+
+
+def registry_upload(data, filename, attach_button):
+    doc = st.session_state.get("lookup_attachment")
+    if not doc or doc.get("kind") != "registry":
+        if not st.button("등기부 동·호와 권리 행 읽기", type="primary"):
+            st.caption("로컬 OCR로 표제부, 갑구·을구와 주요 등기사항 요약을 대조합니다.")
+            return
+        try:
+            with st.spinner("등기부의 글자와 원문 행을 대조하는 중…"):
+                doc = read_registry_pdf(data, filename)
+        except LookupError as exc:
+            st.error(str(exc))
+            return
+        st.session_state.lookup_attachment = doc
+    st.markdown(f"#### {doc['unit']}")
+    for fact in doc["registry_facts"][1:]:
+        st.write(fact["label"])
+    attach_button(doc)
+    registry_evidence(doc, "upload")

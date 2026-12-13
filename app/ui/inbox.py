@@ -31,6 +31,7 @@ from app.core.rag.answer import CHAT_MODEL  # noqa: E402
 from app.core.rag.index import get_kb  # noqa: E402
 from app.core.rules.models import CheckInput  # noqa: E402
 from app.ui.lookups import PREPARED_DOCUMENT, show_lookups  # noqa: E402
+from app.ui.registry import registry_evidence
 from app.ui.property_review import attached_comparison, comparison_table, show_ticket_documents  # noqa: E402
 from app.core.agent.property_review import from_structured  # noqa: E402
 from app.ui.revisions import revision_button  # noqa: E402
@@ -175,7 +176,7 @@ def new_inquiry():
                 st.error(str(error))
     if attachment is not None:
         st.text(attachment["filename"])
-        st.caption("계약서의 임대 목적물 표시로 접수합니다. 저장된 판독값으로 로컬에서 처리합니다.")
+        st.caption("현재 파일의 판독값과 원문 근거를 문의에 연결합니다.")
     if st.button("문의 접수", type="primary", width="stretch",
                  disabled=source in (OCR_FILE, PREPARED_DOCUMENT) and attachment is None):
         text = st.session_state.get("text", "").strip()
@@ -226,6 +227,14 @@ def act(ticket_id: str, action: str, **kwargs) -> None:
 
 def attachment_review(t) -> None:
     document = t.attachment
+    if document.get("kind") == "registry":
+        st.subheader(document["unit"], anchor=False)
+        st.text(document["filename"])
+        for fact in document["registry_facts"][1:]:
+            st.write(fact["label"])
+        for warning in document["warnings"]:
+            st.warning(warning)
+        return
     st.markdown("##### 티켓에 연결된 서류")
     st.text(document["filename"])
     st.caption(f"{document['source']} · SHA-256 {document['doc_version_hash'][:12]}")
@@ -309,7 +318,10 @@ def review(right) -> None:
 
     if t.attachment:
         with right.container(border=True, key="review_evidence"):
-            show_ticket_documents(t, store(), actor=st.session_state.get("reviewer") or "담당자")
+            if t.attachment.get("kind") == "registry":
+                registry_evidence(t.attachment, t.id)
+            else:
+                show_ticket_documents(t, store(), actor=st.session_state.get("reviewer") or "담당자")
         view = st.segmented_control("검토 보기", ["첨부·점검", "회신·처리"], default="첨부·점검",
                                     key=f"review-view-{t.id}", selection_mode="single", label_visibility="collapsed")
         if view != "회신·처리":

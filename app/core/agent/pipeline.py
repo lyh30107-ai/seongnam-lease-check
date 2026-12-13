@@ -195,6 +195,21 @@ def handle(inquiry: Inquiry | str, *, case: CheckInput | None = None, client=Non
     else:
         ticket.log(RULE, "접수", "서류 함께 접수" if case else "서류 없음")
 
+    if ticket.attachment and ticket.attachment.get("kind") == "registry":
+        result = classify(inquiry.text, None, model, has_case=True)
+        ticket.category, ticket.category_by, ticket.category_reason = result.category, result.by, result.reason
+        ticket.log(result.by, "분류", ticket.category_reason)
+        ticket.facts = [f["label"] for f in ticket.attachment["registry_facts"]]
+        ticket.route = EXPERT
+        ticket.route_reasons = ["등기부 권리의 순위와 말소 대상을 원문에서 대조해야 합니다."]
+        ticket.priority = result.urgent_words or result.category == URGENT
+        if result.category == URGENT:
+            ticket.draft, ticket.draft_by = URGENT_REPLY, RULE
+            ticket.contacts = [c.line for c in contacts_for("fraud", "dispute", "legal", include_web=False)]
+        ticket.log(RULE, "근거 조회", f"제출한 등기부에서 원문 근거 {len(ticket.attachment['evidence'])}건 연결")
+        ticket.log(RULE, "배정", ticket.route_reasons[0])
+        return ticket
+
     if not use_model:
         client, embed_query = None, None
     elif client is None:
