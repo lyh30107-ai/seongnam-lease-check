@@ -32,7 +32,7 @@ from app.core.rag.index import get_kb  # noqa: E402
 from app.core.rules.models import CheckInput  # noqa: E402
 from app.ui.lookups import PREPARED_DOCUMENT, show_lookups  # noqa: E402
 from app.ui.registry import registry_evidence, sample_registry
-from app.core.registry_scan import read_registry_pdf
+from app.core.registry_sample import read_registry_document
 from app.ui.property_review import attached_comparison, comparison_table, show_ticket_documents  # noqa: E402
 from app.core.agent.property_review import from_structured  # noqa: E402
 from app.ui.revisions import revision_button  # noqa: E402
@@ -199,7 +199,7 @@ def new_inquiry():
             if source == REGISTRY_FILE:
                 try:
                     with st.spinner("등기부의 동·호와 원문 근거를 판독하는 중…"):
-                        attachment = read_registry_pdf(pdf.getvalue(), pdf.name)
+                        attachment = read_registry_document(pdf.getvalue(), pdf.name)
                 except LookupError as exc:
                     st.error(str(exc))
                     return

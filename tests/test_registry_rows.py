@@ -87,14 +87,14 @@ def test_empty_section_requires_explicit_original_row():
 
 def test_synthetic_pdf_reuses_only_its_versioned_registry_evidence():
     import hashlib
-    from app.core.registry_scan import SAMPLE_REGISTRY, read_registry_pdf
+    from app.core.registry_sample import SAMPLE_REGISTRY, read_registry_document
 
     data = SAMPLE_REGISTRY.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
-    doc = read_registry_pdf(data, "renamed.pdf")
+    doc = read_registry_document(data, "renamed.pdf")
     assert doc["saved_response"] and doc["unit"] == "103동 801호"
     assert doc["filename"] == "renamed.pdf" and doc["doc_version_hash"] == digest
     assert all(e["doc_version_hash"] == digest for e in doc["evidence"])
     assert [len(f["evidence_ids"]) for f in doc["registry_facts"]] == [2, 1]
     with pytest.raises(LookupError):
-        read_registry_pdf(b"not a PDF", SAMPLE_REGISTRY.name)
+        read_registry_document(b"not a PDF", SAMPLE_REGISTRY.name)
