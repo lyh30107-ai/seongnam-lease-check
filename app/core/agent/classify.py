@@ -38,6 +38,10 @@ CHECK_WORDS = re.compile(r"(봐|확인해|검토해|점검해)\s*주|괜찮은�
 DOCUMENT_WORDS = re.compile(r"(계약서|등기부|서류)에.{0,20}(적혀|나와|되어|돼)|읽었|판독|인식")
 
 
+REGISTRY_RANK = re.compile(r"(?:갑구|을구)\s*(?:순위(?:번호)?\s*)?(?:제\s*)?\d+(?:-\d+)?\s*번")
+REGISTRY_RIGHT = re.compile(r"말소|압류|가처분|근저당|저당권|전세권|임차권|소유권|채권최고액|존속")
+
+
 @dataclass
 class Classification:
     category: str
@@ -51,6 +55,8 @@ def classify_by_rule(text: str, has_case: bool = False) -> Classification:
     urgent = bool(URGENT_WORDS.search(text))
     if urgent:
         return Classification(URGENT, RULE, "피해나 긴급 상황을 가리키는 낱말이 있습니다.", True)
+    if has_case and REGISTRY_RANK.search(text) and REGISTRY_RIGHT.search(text):
+        return Classification(DOCUMENT, RULE, "첨부 서류의 특정 등기 순위와 권리 내용을 묻고 있습니다.", False)
     if DOCUMENT_WORDS.search(text):
         return Classification(DOCUMENT, RULE, "서류에 적힌 내용을 확인해 달라는 표현이 있습니다.", False)
     if CHECK_WORDS.search(text) or (has_case and len(text) < 15):

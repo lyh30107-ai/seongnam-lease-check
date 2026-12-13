@@ -115,6 +115,11 @@ def test_classification_falls_back_to_rules():
     assert classify_by_rule("이 집 계약해도 되는지 봐 주세요").category == CHECK
     assert classify_by_rule("계약서에 보증금이 얼마로 적혀 있나요").category == DOCUMENT
     assert classify_by_rule("확정일자가 뭐예요").category == GENERAL
+    question = "갑구 6번이 무엇을 말소했고, 5번 압류도 함께 없어졌나요 ?"
+    assert classify_by_rule(question, has_case=True).category == DOCUMENT
+    assert classify_by_rule("을구 제2번의 채권최고액을 알려주세요", has_case=True).category == DOCUMENT
+    assert classify_by_rule("압류 말소란 무슨 뜻인가요?", has_case=True).category == GENERAL
+    assert classify_by_rule(question + " 경매가 개시됐어요", has_case=True).category == URGENT
     failed = classify("확정일자가 뭐예요", FakeClient(RuntimeError("down")), "m")
     assert failed.by == RULE and "모델 분류 실패" in failed.reason
     bad_json = classify("확정일자가 뭐예요", FakeClient({"category": "아무거나", "reason": ""}), "m")
