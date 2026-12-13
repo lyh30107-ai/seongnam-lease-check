@@ -19,4 +19,5 @@ def language_intake(store):
         ticket = new_ticket(load_case(case_id), question, code)
         store.save(ticket)
         st.session_state.selected = ticket.id
+        st.session_state.workspace_view = "문의 검토"
         st.rerun()

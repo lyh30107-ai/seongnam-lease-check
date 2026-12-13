@@ -8,6 +8,20 @@ ENSAPIA AI 해커톤 · CHALLENGE 02 「서비스 운영을 돕는 AI 에이전�
 
 ---
 
+## 로컬 UI 미리보기
+
+macOS에서는 Python 3.11 또는 3.12를 설치한 뒤 프로젝트 폴더에서 `bash Local-Demo.command`를 실행합니다. 실행기는 설치된 Python 3.11부터 찾아 프로젝트 안에 `.venv`를 만듭니다. 패키지를 처음 설치할 때는 인터넷 연결이 필요합니다. 이후에는 같은 명령으로 다시 열 수 있습니다. 브라우저가 열리지 않으면 터미널에 표시된 로컬 주소로 접속합니다. 종료하려면 터미널에서 Ctrl+C를 누릅니다.
+
+이미 의존성이 설치된 환경에서는 `python scripts/demo_inbox.py`만 실행해도 됩니다.
+
+- 시연 모드는 `app/data/demo.sqlite`에 가상 문의와 마스킹 사례 18건을 준비합니다. 기본 검토함과 분리되며, 시연용 DB가 비어 있을 때만 예시를 넣습니다. 검토함 설정에서 시연 데이터를 지우면 다음 실행 때 기본 예시를 다시 채웁니다.
+- 홈에서 **보증금이랑 계약금을 각각 얼마로 읽었나요?**를 열고, 두 인용을 번갈아 눌러 계약서에서 확인하세요. 확인란을 선택하면 회신 승인과 모의 발송을 차례로 진행할 수 있습니다.
+- 우선 확인에 포함된 압류 판독 충돌 사례에서는 이관을, 원문이 없는 계약서 사례에서는 자료 보완을 처리합니다.
+- 시연 실행기는 오프라인 모드로 시작합니다. 저장된 OCR과 판교원마을 918동 표제부로 확인할 수 있습니다. 실시간 주소 검색, CLOVA OCR 및 기관 조회는 일반 실행에서 이용할 수 있습니다.
+- 일반 실행은 `python -m streamlit run app/ui/inbox.py`입니다. 검토함의 기본 경로는 `app/data/inbox.sqlite`입니다. 이 도구는 모의 발송만 지원합니다. 담당자 이름은 이력에 남길 표시명입니다. 실제 상담 자료를 처리하기 전에는 별도 인증과 권한 관리가 필요합니다.
+
+홈 화면의 탄천 풍경은 생성 일러스트입니다. 글꼴은 Pretendard Variable을 사용합니다. 사용 조건은 `app/ui/static/Pretendard-LICENSE.txt`에 있습니다.
+
 ## 왜 만드나
 
 - 성남시 가구의 약 34.1%가 1인가구이고, 그중 청년(19~39세) 1인가구는 약 5만 1천 가구입니다. [2]
@@ -208,9 +222,7 @@ docs/                  # PRD
 ## 실행 방법
 
 ```bash
-git clone https://github.com/lyh30107-ai/seongnam-lease-check.git
-cd seongnam-lease-check
-pip install -r requirements-rag.txt
+python -m pip install -r requirements.txt
 ```
 
 `.env.example`을 `.env`로 복사해 OpenAI 키를 넣습니다. `.env`는 저장소에 올리지 않습니다.
@@ -234,7 +246,7 @@ streamlit run app/ui/inbox.py
 
 키가 없어도 화면은 열립니다. 이때 분류는 낱말 규칙으로 하고, 제도 질문은 초안 없이 관련 자료만 붙여 전문 검토로 넘깁니다.
 
-테스트는 키 없이 돌아갑니다.
+pytest를 설치하면 키 없이 테스트를 실행할 수 있습니다.
 
 ```bash
 python -m pytest tests -q

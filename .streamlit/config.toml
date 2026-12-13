@@ -1,15 +1,18 @@
 [client]
-toolbarMode = "viewer"
+toolbarMode = "minimal"
+
+[server]
+enableStaticServing = true
 
 [theme]
 base = "light"
-primaryColor = "#26342C"
+primaryColor = "#007E70"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F5F5F0"
-textColor = "#202821"
-borderColor = "#DDE1D7"
+secondaryBackgroundColor = "#F2F6F8"
+textColor = "#192C38"
+borderColor = "#DFE6EB"
 baseRadius = "medium"
 
 [theme.sidebar]
-backgroundColor = "#F5F5EF"
+backgroundColor = "#F5F8F9"
 secondaryBackgroundColor = "#FFFFFF"

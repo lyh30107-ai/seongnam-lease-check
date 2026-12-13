@@ -1,5 +1,6 @@
 import json
 from collections import Counter
+from html import escape
 from datetime import timedelta
 from statistics import median
 
@@ -33,14 +34,17 @@ def show_performance(tickets):
     third.metric("초안 수정 문의", f'{m["edited"]}건')
     fourth.metric("최초 처리 중앙값", "—" if m["minutes"] is None else f'{m["minutes"]:,.1f}분')
     st.caption("최초 처리는 접수 이후의 첫 승인·보완 요청·이관입니다. 같은 문의의 반복 처리는 한 건으로 집계합니다.")
-    distribution = [{"배정": k, "문의 수": n} for k, n in m["routes"].most_common()]
-    if distribution:
-        routes, states = st.columns(2)
-        routes.markdown("#### 담당자 배정")
-        routes.bar_chart(distribution, x="배정", y="문의 수", horizontal=True, height=210, color="#386c55")
-        states.markdown("#### 현재 처리 상태")
-        states.dataframe([{"상태": k, "건수": n} for k, n in m["states"].most_common()],
-                         hide_index=True, width="stretch")
+    if m["count"]:
+        colors = {"일반 회신 검토": "#0ca892", "전문 검토": "#6485ef", "자료 보완": "#ffb34c",
+                  "승인": "#0ca892", "보완 요청": "#ffb34c", "이관": "#6485ef", "발송(모의)": "#815fcd"}
+        for col, name, kind in zip(st.columns(2, gap="medium"), ("담당자 배정", "현재 처리 상태"), ("routes", "states")):
+            col.markdown("#### " + name)
+            rows = []
+            for label, count in m[kind].most_common():
+                pct = 100 * count / m["count"]
+                rows.append(f'<div class="bar-label"><span>{escape(label)}</span><b>{count}건</b><span>{pct:.0f}%</span></div>'
+                            f'<div class="bar-bg"><i style="width:{pct:.2f}%;background:{colors.get(label, "#6c8da3")}"></i></div>')
+            col.html('<div class="bar-stack">' + "".join(rows) + "</div>")
     else:
         st.info("선택한 기간에 접수된 문의가 없습니다.")
 
