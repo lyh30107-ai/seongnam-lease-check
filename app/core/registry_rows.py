@@ -9,6 +9,7 @@ from app.core.lookups import LookupError, ocr_word_lines
 
 
 UNIT = re.compile(r"제?(\d+)동(?:제?\d+[층충])?제?(\d+)호")
+TITLE = re.compile(r"등기사항(?:전부|일부)증명서")
 RANK = re.compile(r"\d+(?:-\d+)?")
 KINDS = ("근저당권", "저당권", "가압류", "압류", "가처분", "전세권", "신탁", "임차권")
 CANCEL = re.compile(r"^(\d+(?:-\d+)?)번(" + "|".join(KINDS) + r")(?:설정)?(?:등기)?말소$")
@@ -44,12 +45,22 @@ def _section(text):
 def _table_rows(lines, header):
     # Infer the rank and purpose columns from their headings. Parties and their
     # addresses live in the columns to the right and must not become purposes.
-    rank_col = next((w for w in header.words if "순위" in w["텍스트"]), None)
-    purpose_col = next((w for w in header.words if "목적" in w["텍스트"].replace(" ", "")), None)
-    if not rank_col or not purpose_col:
+    def column_right(label):
+        for start in range(len(header.words)):
+            text = ""
+            for word in header.words[start:]:
+                text += word["텍스트"].replace(" ", "")
+                if text == label:
+                    return word["오른쪽"]
+                if not label.startswith(text):
+                    break
+        return None
+
+    boundary = column_right("순위번호")
+    purpose_right = column_right("등기목적") or column_right("목적")
+    if boundary is None or purpose_right is None or boundary >= purpose_right:
         return
-    boundary = rank_col["오른쪽"]
-    other_cols = [w["왼쪽"] for w in header.words if w["왼쪽"] > purpose_col["오른쪽"]]
+    other_cols = [w["왼쪽"] for w in header.words if w["왼쪽"] > purpose_right]
     if not other_cols:
         return
     right = min(other_cols)
@@ -101,11 +112,11 @@ def _label_matches(raw, kind):
     return _near(value, kind)
 
 
-def extract_registry(tokens, filename, digest, source, heading_reads=None):
+def extract_registry(tokens, filename, digest, source, heading_reads=None, native_title=False):
     pages = defaultdict(list)
     for page, words in ocr_word_lines(tokens):
         pages[page].append(Row(page, len(pages[page])+1, words))
-    if not any(re.search(r"등기사항(?:전부|일부)증명서", row.text) for rows in pages.values() for row in rows):
+    if not native_title and not any(TITLE.search(row.text) for rows in pages.values() for row in rows):
         raise LookupError("등기사항증명서의 표제를 확인할 수 없습니다.")
     evidence, facts, warnings = {}, [], []
 
@@ -123,7 +134,7 @@ def extract_registry(tokens, filename, digest, source, heading_reads=None):
     for page, lines in pages.items():
         choices = {}
         for row in lines:
-            if row.box[1] > .35 or "집합건물" not in row.text:
+            if row.box[1] > .35:
                 continue
             alternate = (heading_reads or {}).get((page, row.line))
             reads = [row]
@@ -146,8 +157,7 @@ def extract_registry(tokens, filename, digest, source, heading_reads=None):
     subject = common.pop()
     _, dong, ho = subject
     unit = f"{dong}동 {ho}호"
-    first = candidates[min(candidates)][subject]
-    fact(unit, [cite(first, "registry.unit", unit)])
+    fact(unit, [cite(choices[subject], "registry.unit", unit) for choices in candidates.values()])
     body, summary, amounts = defaultdict(list), defaultdict(list), defaultdict(list)
     empty, tables = defaultdict(list), set()
     for page, lines in pages.items():
