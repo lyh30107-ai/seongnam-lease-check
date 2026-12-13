@@ -43,6 +43,7 @@ class Contract:
     signed_by_agent: bool = False         # 임대인 본인이 아니라 대리인이 계약하는 경우
     direct_deal: bool = False             # 중개사 없이 직거래
     broker: BrokerOnContract | None = None
+    terms_section_reviewed: bool = True  # 목적물 주소만 읽은 부분 판독이면 False
 
 
 @dataclass
@@ -106,6 +107,7 @@ class CheckInput:
     official_price: int | None = None      # 공시가격(원)
     listing: Listing | None = None
     today: date | None = None              # 점검 기준일(안 주면 오늘)
+    registry_title_address: Address | None = None  # 표제부만 제출한 등기부. 갑구·을구 판독과 구분한다.
 
     @classmethod
     def from_dict(cls, data: dict) -> "CheckInput":

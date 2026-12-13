@@ -1,0 +1,302 @@
+{
+  "case_id": "CASE-02",
+  "query": "계약서 임대인 이름의 처음 판독과 정정 결과를 확인해 주세요.",
+  "doc_fingerprint": "c0b9f492fed4f87540d5fa92312fc137127aaf58a28087e8efb51a319a5b8b2a",
+  "classification": {
+    "intents": [
+      "signer"
+    ],
+    "requested_fields": [
+      "lessor_name"
+    ],
+    "target_rank": null,
+    "confidence": 0.98,
+    "out_of_scope": false,
+    "out_of_scope_reason": null,
+    "method": "replay"
+  },
+  "route": {
+    "queue": "general",
+    "priority": "normal",
+    "reason": "요청 항목과 일치하는 확인된 원문 근거가 있습니다.",
+    "evidence_ids": [
+      "CASE-02:contract:p1:-:임대인 기명:original_name",
+      "CASE-02:contract:p1:-:임대인 기명:lessor_name",
+      "CASE-02:contract:p1:-:임대인 기명:correction_event",
+      "CASE-02:registry:p1:갑구:1:original_name",
+      "CASE-02:registry:p1:갑구:1:lessor_name",
+      "CASE-02:registry:p1:갑구:1:correction_event"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "CASE-02:contract:p1:-:임대인 기명:original_name",
+      "case_id": "CASE-02",
+      "doc_version_hash": "204e7b932663118d04d939eceb128f13d51989c463a13f0672f60ddf2cdfc9c3",
+      "document": "contract",
+      "page": 1,
+      "section": null,
+      "row": "임대인 기명",
+      "rank": null,
+      "field": "original_name",
+      "raw_text": "계약서 임대인 기명의 최초 판독값은 류하니입니다.",
+      "normalized_value": "류하니",
+      "source": {
+        "kind": "model",
+        "stored_response": true,
+        "mismatch_reference": null
+      },
+      "status": "confirmed",
+      "image_ref": "CASE-02-contract-name.png",
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "claim": "계약서 임대인 기명의 최초 판독값은 류하니입니다.",
+      "readings": [
+        "류하늬",
+        "류하니"
+      ],
+      "image_hash": "b1f5480eb97ac9130f9838cc031e14353950a2cf09a328dc1ad33b7f38153da6"
+    },
+    {
+      "evidence_id": "CASE-02:contract:p1:-:임대인 기명:lessor_name",
+      "case_id": "CASE-02",
+      "doc_version_hash": "204e7b932663118d04d939eceb128f13d51989c463a13f0672f60ddf2cdfc9c3",
+      "document": "contract",
+      "page": 1,
+      "section": null,
+      "row": "임대인 기명",
+      "rank": null,
+      "field": "lessor_name",
+      "raw_text": "계약서 임대인 기명의 원문 확인값은 류하늬입니다.",
+      "normalized_value": "류하늬",
+      "source": {
+        "kind": "user_confirmed",
+        "stored_response": false,
+        "mismatch_reference": null
+      },
+      "status": "confirmed",
+      "image_ref": "CASE-02-contract-name.png",
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "claim": "계약서 임대인 기명의 원문 확인값은 류하늬입니다.",
+      "readings": [
+        "류하늬",
+        "류하니"
+      ],
+      "image_hash": "b1f5480eb97ac9130f9838cc031e14353950a2cf09a328dc1ad33b7f38153da6"
+    },
+    {
+      "evidence_id": "CASE-02:contract:p1:-:임대인 기명:correction_event",
+      "case_id": "CASE-02",
+      "doc_version_hash": "204e7b932663118d04d939eceb128f13d51989c463a13f0672f60ddf2cdfc9c3",
+      "document": "contract",
+      "page": 1,
+      "section": null,
+      "row": "임대인 기명",
+      "rank": null,
+      "field": "correction_event",
+      "raw_text": "계약서의 임대인 기명 표기를 원문과 대조해 류하니에서 류하늬로 정정했습니다.",
+      "normalized_value": "류하늬",
+      "source": {
+        "kind": "correction_event",
+        "stored_response": false,
+        "mismatch_reference": null
+      },
+      "status": "confirmed",
+      "image_ref": "CASE-02-contract-name.png",
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "claim": "계약서의 임대인 기명 표기를 원문과 대조해 류하니에서 류하늬로 정정했습니다.",
+      "confirmation": {
+        "confirmed_by": "user",
+        "confirmed_at": "2026-12-10T14:07:59+09:00",
+        "original": "류하니",
+        "confirmed": "류하늬",
+        "version": "204e7b932663118d04d939eceb128f13d51989c463a13f0672f60ddf2cdfc9c3"
+      },
+      "readings": [
+        "류하늬",
+        "류하니"
+      ],
+      "image_hash": "b1f5480eb97ac9130f9838cc031e14353950a2cf09a328dc1ad33b7f38153da6"
+    },
+    {
+      "evidence_id": "CASE-02:registry:p1:갑구:1:original_name",
+      "case_id": "CASE-02",
+      "doc_version_hash": "94cd323fc20678e4a36de3c73d974d52b1bdca6f71c0038a167bd54b6f0931d0",
+      "document": "registry",
+      "page": 1,
+      "section": "갑구",
+      "row": "소유자",
+      "rank": 1,
+      "field": "original_name",
+      "raw_text": "등기부 소유자의 최초 판독값은 류하니입니다.",
+      "normalized_value": "류하니",
+      "source": {
+        "kind": "model",
+        "stored_response": true,
+        "mismatch_reference": null
+      },
+      "status": "confirmed",
+      "image_ref": "CASE-02-registry-name.png",
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "claim": "등기부 소유자의 최초 판독값은 류하니입니다.",
+      "readings": [
+        "류하늬",
+        "류하니"
+      ],
+      "image_hash": "8694a8ceea9a6f6897bbf88599ace29063a077631870afa2d239dcc50f2fae70"
+    },
+    {
+      "evidence_id": "CASE-02:registry:p1:갑구:1:lessor_name",
+      "case_id": "CASE-02",
+      "doc_version_hash": "94cd323fc20678e4a36de3c73d974d52b1bdca6f71c0038a167bd54b6f0931d0",
+      "document": "registry",
+      "page": 1,
+      "section": "갑구",
+      "row": "소유자",
+      "rank": 1,
+      "field": "lessor_name",
+      "raw_text": "등기부 소유자의 원문 확인값은 류하늬입니다.",
+      "normalized_value": "류하늬",
+      "source": {
+        "kind": "user_confirmed",
+        "stored_response": false,
+        "mismatch_reference": null
+      },
+      "status": "confirmed",
+      "image_ref": "CASE-02-registry-name.png",
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "claim": "등기부 소유자의 원문 확인값은 류하늬입니다.",
+      "readings": [
+        "류하늬",
+        "류하니"
+      ],
+      "image_hash": "8694a8ceea9a6f6897bbf88599ace29063a077631870afa2d239dcc50f2fae70"
+    },
+    {
+      "evidence_id": "CASE-02:registry:p1:갑구:1:correction_event",
+      "case_id": "CASE-02",
+      "doc_version_hash": "94cd323fc20678e4a36de3c73d974d52b1bdca6f71c0038a167bd54b6f0931d0",
+      "document": "registry",
+      "page": 1,
+      "section": "갑구",
+      "row": "소유자",
+      "rank": 1,
+      "field": "correction_event",
+      "raw_text": "등기부의 소유자 표기를 원문과 대조해 류하니에서 류하늬로 정정했습니다.",
+      "normalized_value": "류하늬",
+      "source": {
+        "kind": "correction_event",
+        "stored_response": false,
+        "mismatch_reference": null
+      },
+      "status": "confirmed",
+      "image_ref": "CASE-02-registry-name.png",
+      "bbox": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "claim": "등기부의 소유자 표기를 원문과 대조해 류하니에서 류하늬로 정정했습니다.",
+      "confirmation": {
+        "confirmed_by": "user",
+        "confirmed_at": "2026-12-10T14:07:59+09:00",
+        "original": "류하니",
+        "confirmed": "류하늬",
+        "version": "94cd323fc20678e4a36de3c73d974d52b1bdca6f71c0038a167bd54b6f0931d0"
+      },
+      "readings": [
+        "류하늬",
+        "류하니"
+      ],
+      "image_hash": "8694a8ceea9a6f6897bbf88599ace29063a077631870afa2d239dcc50f2fae70"
+    }
+  ],
+  "tool_status": "ok",
+  "missing_fields": [],
+  "draft": {
+    "sentences": [
+      {
+        "sentence": "계약서 임대인과 등기부 소유자의 이름을 처음에는 모두 류하니로 읽었습니다.",
+        "evidence_ids": [
+          "CASE-02:contract:p1:-:임대인 기명:original_name",
+          "CASE-02:registry:p1:갑구:1:original_name"
+        ]
+      },
+      {
+        "sentence": "계약서 임대인과 등기부 소유자의 이름은 원문에서 모두 류하늬로 확인했습니다.",
+        "evidence_ids": [
+          "CASE-02:contract:p1:-:임대인 기명:lessor_name",
+          "CASE-02:registry:p1:갑구:1:lessor_name"
+        ]
+      },
+      {
+        "sentence": "계약서 임대인과 등기부 소유자의 이름 표기는 원문 대조 후 류하늬로 정정했습니다.",
+        "evidence_ids": [
+          "CASE-02:contract:p1:-:임대인 기명:correction_event",
+          "CASE-02:registry:p1:갑구:1:correction_event"
+        ]
+      }
+    ]
+  },
+  "draft_method": "template",
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "version": 2
+  },
+  "model_draft": {
+    "sentences": [
+      {
+        "sentence": "계약서 임대인 기명의 최초 판독값은 ‘류하니’였습니다.",
+        "evidence_ids": [
+          "CASE-02:contract:p1:-:임대인 기명:original_name"
+        ]
+      },
+      {
+        "sentence": "원문 확인 결과 임대인 이름은 ‘류하늬’로 확인되었습니다.",
+        "evidence_ids": [
+          "CASE-02:contract:p1:-:임대인 기명:lessor_name"
+        ]
+      },
+      {
+        "sentence": "이에 계약서의 임대인 기명 표기를 원문과 대조해 ‘류하니’에서 ‘류하늬’로 정정했습니다.",
+        "evidence_ids": [
+          "CASE-02:contract:p1:-:임대인 기명:correction_event"
+        ]
+      },
+      {
+        "sentence": "문의해 주셔서 감사합니다.",
+        "evidence_ids": []
+      }
+    ]
+  },
+  "model_errors": [
+    "missing_required_reference"
+  ]
+}

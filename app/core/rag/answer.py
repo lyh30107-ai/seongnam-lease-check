@@ -142,11 +142,13 @@ def _ask(client, model: str, messages: list[dict]) -> dict:
 
 
 def answer(question: str, *, client=None, model: str = CHAT_MODEL, k: int = TOP_K,
-           embed_query: EmbedQuery | None = None, kb: KnowledgeBase | None = None) -> Answer:
+           embed_query: EmbedQuery | None = None, kb: KnowledgeBase | None = None, use_model: bool = True) -> Answer:
     """질문 하나에 답한다. client는 OpenAI() 인스턴스(안 주면 환경변수 OPENAI_API_KEY로 만든다)."""
-    result = search(question, k=k, embed_query=embed_query, kb=kb)
+    result = search(question, k=k, embed_query=embed_query if use_model else None, kb=kb)
     if not result.found:
         return Answer(NOT_FOUND, False, contacts=fallback_contacts())
+    if not use_model:
+        return Answer("규칙 모드로 검색한 관련 자료를 첨부합니다.", True, citations=result.chunks, retrieved=result.chunks)
 
     try:
         from openai import OpenAIError

@@ -1,0 +1,104 @@
+{
+  "case_id": "REAL-01",
+  "query": "갑구 6번 압류 말소 대상이 맞는지 확인해 주세요.",
+  "doc_fingerprint": "cf17e9311f0c743c9f61931aa9af0e6f20015c2fb1ea8b901a0276f8dc6af290",
+  "classification": {
+    "intents": [
+      "cancellation"
+    ],
+    "requested_fields": [
+      "cancellation_target"
+    ],
+    "target_rank": 6,
+    "confidence": 0.98,
+    "out_of_scope": false,
+    "out_of_scope_reason": null,
+    "method": "replay"
+  },
+  "route": {
+    "queue": "specialist_review",
+    "priority": "high",
+    "reason": "원문 대상 행의 순위·등기목적이 불명확하거나 판독이 충돌합니다.",
+    "evidence_ids": [
+      "REAL-01:registry:p3:갑구:5:cancelled_target_row",
+      "REAL-01:registry:p4:갑구:6:cancellation_target"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "REAL-01:registry:p3:갑구:5:cancelled_target_row",
+      "case_id": "REAL-01",
+      "doc_version_hash": "e99ecdf1a93b21ca3985fba01a51d8e736cc3d990715e760ca0d9024f2ddecf3",
+      "document": "registry",
+      "page": 3,
+      "section": "갑구",
+      "row": "등기목적",
+      "rank": 5,
+      "field": "cancelled_target_row",
+      "raw_text": "왑류",
+      "normalized_value": "왑류",
+      "source": {
+        "kind": "ocr",
+        "stored_response": true,
+        "mismatch_reference": "압류"
+      },
+      "status": "conflict",
+      "image_ref": "REAL-01-masked-3.png",
+      "bbox": [
+        0.17970401734936575,
+        0.09090909025974026,
+        0.24947145920983088,
+        0.2987012980519481
+      ],
+      "claim": "",
+      "image_hash": "5b7dbe98e7e5766a2fdfdddb6ab943eff0ed626319b9f00096aa902ebd5e8599"
+    },
+    {
+      "evidence_id": "REAL-01:registry:p4:갑구:6:cancellation_target",
+      "case_id": "REAL-01",
+      "doc_version_hash": "e99ecdf1a93b21ca3985fba01a51d8e736cc3d990715e760ca0d9024f2ddecf3",
+      "document": "registry",
+      "page": 4,
+      "section": "갑구",
+      "row": "말소 기재",
+      "rank": 6,
+      "field": "cancellation_target",
+      "raw_text": "5번압류등기말소",
+      "normalized_value": 5,
+      "source": {
+        "kind": "ocr",
+        "stored_response": true,
+        "mismatch_reference": null
+      },
+      "status": "unconfirmed",
+      "image_ref": "REAL-01-masked-4.png",
+      "bbox": [
+        0.10465116457156975,
+        0.48489540748807003,
+        0.24418604612610464,
+        0.6527302673305044
+      ],
+      "claim": "",
+      "image_hash": "9b4798a28a937c7420a4ad3d875a24d268533760c81b171b3ac1139815d26e1c"
+    }
+  ],
+  "tool_status": "ok",
+  "missing_fields": [],
+  "draft": {
+    "sentences": [
+      {
+        "sentence": "권리 확정 회신 보류 · 전문 검토 요청. 원문 대상 행의 순위·등기목적이 불명확하거나 판독이 충돌합니다. 3쪽 갑구 5번 ‘왑류’ / 4쪽 갑구 6번 ‘5번압류등기말소’",
+        "evidence_ids": [
+          "REAL-01:registry:p3:갑구:5:cancelled_target_row",
+          "REAL-01:registry:p4:갑구:6:cancellation_target"
+        ]
+      }
+    ]
+  },
+  "draft_method": "template",
+  "validation": {
+    "ok": false,
+    "errors": [],
+    "applicable": false
+  }
+}

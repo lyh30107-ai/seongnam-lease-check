@@ -5,6 +5,10 @@
 """
 from __future__ import annotations
 
+from copy import deepcopy
+
+from app.core.agent.attachments import check_input_from_attachment
+from app.core.agent.property_sources import address_evidence_ids
 from app.core.agent.classify import INSTRUCTION_WORDS, classify
 from app.core.agent.models import (AI, CHECK, DOCUMENT, EXPERT, GENERAL, NEED_INFO, OUT_OF_SCOPE, QUICK, RULE, URGENT,
                                    Inquiry, Ticket)
@@ -29,9 +33,9 @@ def _cite(chunks) -> list[dict]:
     return [{"id": c.id, "label": c.citation, "tier": c.tier} for c in chunks]
 
 
-def _general(ticket: Ticket, client, model, embed_query) -> None:
+def _general(ticket: Ticket, client, model, embed_query, use_model: bool) -> None:
     ticket.log(RULE, "근거 조회", "지식베이스 검색")
-    result = answer(ticket.text, client=client, model=model, embed_query=embed_query)
+    result = answer(ticket.text, client=client, model=model, embed_query=embed_query, use_model=use_model)
     ticket.problems = list(result.problems)
     if not result.found:
         ticket.knowledge_gap = True
@@ -42,7 +46,7 @@ def _general(ticket: Ticket, client, model, embed_query) -> None:
     ticket.citations = _cite(result.citations)
     if not result.llm_used:
         ticket.draft, ticket.draft_by, ticket.problems = result.text, RULE, []
-        ticket.log(RULE, "초안 작성", "AI에 연결하지 못해 초안 없이 관련 자료만 붙임")
+        ticket.log(RULE, "초안 작성", "모델 초안 없이 검색한 관련 자료를 첨부")
         return
     if result.problems:
         ticket.draft, ticket.draft_by = result.text, RULE
@@ -61,8 +65,14 @@ def _check(ticket: Ticket, case: CheckInput | None) -> None:
         return
     findings = run_checks(case)
     report = explain(findings, case)
-    ticket.findings = [{"rule": f.rule_id, "title": f.title, "status": f.status.value, "summary": f.summary}
-                       for f in (e.finding for e in report.items)]
+    for item in report.items:
+        f = item.finding
+        evidence_ids = []
+        if ticket.attachment is not None and f.rule_id in ("R2", "R5"):
+            evidence_ids = address_evidence_ids(ticket.attachment, f.rule_id, f.values)
+        ticket.findings.append({"rule": f.rule_id, "title": f.title, "status": f.status.value, "summary": f.summary,
+                                "values": f.values, "missing": f.missing, "evidence_ids": evidence_ids,
+                                "details": f.details})
     ticket.missing = list(dict.fromkeys(m for f in findings for m in f.missing))
     evidence = {c.id: c for e in report.items if e.finding.status is Status.CHECK for c in e.evidence[:2]}
     ticket.citations = _cite(evidence.values())
@@ -85,6 +95,10 @@ def _facts(case: CheckInput) -> list[tuple[tuple[str, ...], str]]:
     """서류에서 읽은 값 → (문의에서 찾을 낱말들, 회신 문장). 값이 없는 항목은 만들지 않는다."""
     facts, c, r = [], case.contract, case.registry
     if c:
+        address = c.address
+        if address.road or address.lot:
+            location = " ".join(v for v in (address.road or address.lot, address.dong, address.ho) if v)
+            facts.append((("주소", "소재지", "목적물"), f"계약서에서 읽은 목적물 주소는 {location}입니다."))
         if c.deposit is not None:
             facts.append((("보증금",), f"계약서의 보증금은 {c.deposit:,}원으로 읽었습니다."))
         if c.monthly_rent is not None:
@@ -147,6 +161,8 @@ def decide_route(ticket: Ticket, urgent_words: bool) -> tuple[str, list[str]]:
         if not ticket.findings:
             return NEED_INFO, ["점검할 서류가 접수되지 않았습니다."]
         if absent or len(unknown) > MAX_UNKNOWN:
+            if ticket.attachment is not None:
+                return NEED_INFO, [f"제출한 서류로 확인할 수 없는 항목이 {len(unknown)}개입니다. 항목별 보완 자료를 확인해 주세요."]
             return NEED_INFO, [f"자료가 부족해 판정하지 못한 항목이 {len(unknown)}개입니다." + (f" 핵심 서류 없음: {', '.join(absent)}." if absent else "")]
         needs = [r for r, s in statuses.items() if s == Status.CHECK.value]
         if needs:
@@ -158,7 +174,7 @@ def decide_route(ticket: Ticket, urgent_words: bool) -> tuple[str, list[str]]:
     if ticket.problems:
         return EXPERT, ["AI 초안이 자동 검사를 통과하지 못해 관련 자료만 붙였습니다."]
     if ticket.draft_by != AI:
-        return EXPERT, ["AI에 연결하지 못해 초안 없이 관련 자료만 붙였습니다.", "담당자가 근거를 보고 직접 작성합니다."]
+        return EXPERT, ["모델 초안 없이 관련 자료만 첨부되었습니다.", "담당자가 근거를 보고 직접 작성합니다."]
     if any(c["tier"] == "사례" for c in ticket.citations):
         return EXPERT, ["조정 사례를 인용한 답변입니다. 사례를 일반 규칙처럼 읽히지 않게 담당자가 확인합니다."]
     return QUICK, ["법령·가이드 자료를 인용했고 자동 검사를 통과했습니다."]
@@ -169,23 +185,32 @@ def handle(inquiry: Inquiry | str, *, case: CheckInput | None = None, client=Non
     """문의 하나를 처리한다. client를 안 주면 환경의 OpenAI 키로 만들고, 키가 없으면 규칙만으로 처리한다."""
     if isinstance(inquiry, str):
         inquiry = Inquiry(inquiry, case)
-    ticket = Ticket(inquiry.text, inquiry.case_id, received_at=inquiry.received_at)
-    ticket.log(RULE, "접수", "서류 함께 접수" if inquiry.case else "서류 없음")
+    case = inquiry.case
+    ticket = Ticket(inquiry.text, inquiry.case_id, received_at=inquiry.received_at, attachment=deepcopy(inquiry.attachment))
+    if ticket.attachment is not None:
+        if case is not None:
+            raise ValueError("별도 점검 입력과 업로드 서류를 한 문의에 함께 지정할 수 없습니다")
+        case = check_input_from_attachment(ticket.attachment)
+        ticket.log(RULE, "접수", f"{ticket.attachment['filename']} · 문서 버전 {ticket.attachment['doc_version_hash']}")
+    else:
+        ticket.log(RULE, "접수", "서류 함께 접수" if case else "서류 없음")
 
-    if client is None and use_model:
+    if not use_model:
+        client, embed_query = None, None
+    elif client is None:
         try:
             from app.core.rag.embedding import openai_client
             client = openai_client()
         except (RuntimeError, ImportError):
             client = None
-    result = classify(inquiry.text, client, model, has_case=inquiry.case is not None)
+    result = classify(inquiry.text, client, model, has_case=case is not None)
     ticket.category, ticket.category_by, ticket.category_reason = result.category, result.by, result.reason
     ticket.log(result.by, "분류", f"{result.category} — {result.reason}")
 
     if result.category == GENERAL:
-        _general(ticket, client, model, embed_query)
+        _general(ticket, client, model, embed_query, use_model)
     elif result.category == CHECK:
-        _check(ticket, inquiry.case)
+        _check(ticket, case)
     elif result.category == URGENT:
         ticket.priority = True
         ticket.draft, ticket.draft_by = URGENT_REPLY, RULE
@@ -196,7 +221,7 @@ def handle(inquiry: Inquiry | str, *, case: CheckInput | None = None, client=Non
         ticket.contacts = [c.line for c in fallback_contacts()]
         ticket.log(RULE, "초안 작성", "범위 밖 안내문")
     elif result.category == DOCUMENT:
-        _document(ticket, inquiry.case)
+        _document(ticket, case)
 
     if result.urgent_words:
         ticket.priority = True

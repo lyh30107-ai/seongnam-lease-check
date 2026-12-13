@@ -4,6 +4,7 @@ import os
 
 import streamlit as st
 from streamlit.errors import StreamlitSecretNotFoundError
+from app.core.agent.attachments import attachment_from_lines, attachment_from_rows
 from app.core.postcode import selected_address
 from app.ui.address_picker_component import pick_address
 
@@ -11,8 +12,26 @@ from app.core.lookups import (ADDRESS_PAGE_SIZE, MAX_OCR_BYTES, PAGE_SIZE, Looku
                               document_addresses, document_buildings, lookup_ledger, matching_buildings, ocr_address_lines,
                               pdf_address_lines, read_saved_tokens, recognize, search_addresses)
 
+PREPARED_DOCUMENT = "서류 조회에서 선택한 파일"
+
+
+def prepare_inquiry(attachment):
+    st.session_state.prepared_document = attachment
+    st.session_state.attach = PREPARED_DOCUMENT
+    st.session_state.workspace_view = "문의 검토"
+    if not st.session_state.get("text", "").strip():
+        st.session_state.text = "첨부한 서류로 임대차계약을 점검해 주세요."
+
+
+def attachment_button(attachment):
+    st.button("이 서류로 문의 작성", icon=":material/attach_file:",
+              on_click=prepare_inquiry, args=(attachment,),
+              help="계약서의 임대 목적물 표시로 첨부합니다. 다음 화면에서 문의 내용을 확인하고 접수하세요.")
+
 
 def setting(name):
+    if os.getenv("LEASE_OFFLINE") == "1":
+        return ""
     value = os.environ.get(name)
     if not value:
         try:
@@ -53,12 +72,13 @@ def read_document(mode, upload, local_pdf, saved):
     previous = st.session_state.get("ocr_result")
     oversized = upload is not None and upload.size > MAX_OCR_BYTES
     data = upload.getvalue() if upload and not oversized else b""
-    identity = (mode, hashlib.sha256(data).hexdigest())
+    identity = (mode, hashlib.sha256(data).hexdigest(), upload.name if upload else "")
     if st.session_state.get("document_identity") != identity:
         st.session_state.document_identity = identity
         st.session_state.pop("document_candidates", None)
         st.session_state.pop("document_address", None)
         st.session_state.pop("document_buildings", None)
+        st.session_state.pop("lookup_attachment", None)
         new_keyword("doc_")
     if previous and previous[0] != identity:
         st.session_state.pop("ocr_result", None)
@@ -73,11 +93,14 @@ def read_document(mode, upload, local_pdf, saved):
         return
     if local_pdf:
         try:
-            if "document_candidates" not in st.session_state:
-                remember_document_fields(pdf_address_lines(data))
+            if "lookup_attachment" not in st.session_state:
+                lines = list(pdf_address_lines(data))
+                remember_document_fields(lines)
+                st.session_state.lookup_attachment = attachment_from_lines(data, upload.name, lines)
         except LookupError as error:
             st.error(str(error))
             return
+        attachment_button(st.session_state.lookup_attachment)
         document_ledger_panel()
         return
     if saved:
@@ -107,8 +130,15 @@ def read_document(mode, upload, local_pdf, saved):
         return
     st.caption(f"{'저장된 판독' if saved else 'CLOVA 응답'} · 인식 단어 {len(rows)}개")
     if rows:
-        if "document_candidates" not in st.session_state:
+        if "lookup_attachment" not in st.session_state:
             remember_document_fields(ocr_address_lines(rows))
+            try:
+                st.session_state.lookup_attachment = attachment_from_rows(
+                    data, upload.name, rows, source="저장된 OCR (tokens.json)" if saved else "CLOVA OCR 응답")
+            except LookupError as error:
+                st.error(str(error))
+                return
+        attachment_button(st.session_state.lookup_attachment)
         document_ledger_panel()
         with st.expander("판독한 원문과 좌표 보기"):
             needle = st.text_input("인식 단어 찾기", key="ocr_search", placeholder="예: 보증금 또는 150,000,000")
@@ -147,6 +177,9 @@ def new_keyword(prefix=""):
 
 
 def find_parcel(key, keyword, prefix=""):
+    if os.getenv("LEASE_OFFLINE") == "1":
+        st.caption("오프라인 모드 · 저장된 판독 결과와 표제부를 이용할 수 있습니다.")
+        return None
     providers = ["카카오 우편번호", "행안부 주소정보 API"] if key else ["카카오 우편번호"]
     provider = st.radio("주소 검색 서비스", providers, horizontal=True, key=prefix + "provider",
                         on_change=new_keyword, args=(prefix,))
@@ -336,6 +369,17 @@ def display_ledger(rows, total, page, pages, prefix, target):
                             col.metric(field, row[field] or "기재 없음")
                         if row["기타용도"]:
                             st.text("기타용도 · " + row["기타용도"])
+                        attachment = st.session_state.get("lookup_attachment")
+                        if prefix == "doc_" and attachment:
+                            from app.core.agent.property_sources import ledger_result_document, with_supplement
+                            ledger = ledger_result_document(rows, page, rows.index(row))
+                            try:
+                                bundle = with_supplement(attachment, ledger)
+                            except ValueError as error:
+                                st.warning(str(error))
+                            else:
+                                st.button("계약서와 이 표제부로 문의 작성", key="lookup_bundle_to_inquiry",
+                                          on_click=prepare_inquiry, args=(bundle,))
                 elif matches:
                     st.info(f"이 페이지에서 {target}동 표제부를 {len(matches)}건 찾았습니다.")
                     st.dataframe(matches, hide_index=True, width="stretch")
@@ -350,7 +394,10 @@ def display_ledger(rows, total, page, pages, prefix, target):
 
 
 def show_lookups():
-    ocr_tab, ledger_tab = st.tabs(["문서로 조회", "주소로 조회"])
+    from app.ui.property_review import show_property_review
+    ocr_tab, ledger_tab, compare_tab = st.tabs(["문서로 조회", "주소로 조회", "저장 서류 대조"])
+    with compare_tab:
+        show_property_review()
     with ocr_tab:
         ocr_panel()
     with ledger_tab:

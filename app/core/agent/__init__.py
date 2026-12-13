@@ -5,7 +5,9 @@
 
     ticket = handle("확정일자는 어디서 받아요?")            # 서류가 딸린 문의면 case=CheckInput
     store = Store("tickets.db"); store.save(ticket)
-    store.act(ticket.id, "승인", actor="담당자 김운영")
+    from app.core.agent.review_checks import review_token
+    # 담당자가 이 티켓 버전의 근거와 초안을 확인한 뒤 승인한다.
+    store.act(ticket.id, "승인", actor="담당자 김운영", confirmed_version=review_token(ticket))
 
 누가 무엇을 하는지:
     분류            AI(답변 모델). 긴급 낱말은 규칙이 한 번 더 본다. 모델을 못 쓰면 규칙만으로 분류한다.

@@ -1,0 +1,43 @@
+{
+  "case_id": "CASE-06",
+  "query": "계약서 보증금을 확인해 주세요.",
+  "doc_fingerprint": "f5984897dd8a512300359264cc25c7892efc2d5b00e473c8b2f189d1ce8eaf96",
+  "classification": {
+    "intents": [
+      "amount"
+    ],
+    "requested_fields": [
+      "deposit"
+    ],
+    "target_rank": null,
+    "confidence": 0.99,
+    "out_of_scope": false,
+    "out_of_scope_reason": null,
+    "method": "replay"
+  },
+  "route": {
+    "queue": "needs_info",
+    "priority": "normal",
+    "reason": "요청한 필드 근거 없음",
+    "evidence_ids": []
+  },
+  "evidence": [],
+  "tool_status": "not_found",
+  "missing_fields": [
+    "deposit"
+  ],
+  "draft": {
+    "sentences": [
+      {
+        "sentence": "계약서에서 보증금 항목이 보이는 쪽을 개인정보를 가려 보내 주세요.",
+        "evidence_ids": []
+      }
+    ]
+  },
+  "draft_method": "template",
+  "validation": {
+    "ok": false,
+    "errors": [],
+    "applicable": false
+  }
+}

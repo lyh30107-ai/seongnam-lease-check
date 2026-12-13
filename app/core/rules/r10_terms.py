@@ -34,6 +34,9 @@ def check(inp: CheckInput) -> Finding:
     contract = inp.contract
     if not contract:
         return Finding("R10", Status.UNKNOWN, "계약서가 없어 필수 항목과 특약을 확인하지 못했습니다.", missing=["계약서"])
+    if not contract.terms_section_reviewed:
+        return Finding("R10", Status.UNKNOWN, "잔금일·관리비·특약란을 판독하지 않아 기재 여부를 확인할 수 없습니다.",
+                       missing=["계약서 잔금일·관리비·특약란"])
 
     absent, unchecked = [], []
     if contract.balance_date is None:

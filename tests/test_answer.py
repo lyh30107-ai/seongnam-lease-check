@@ -111,6 +111,7 @@ def test_user_message_marks_case_chunks_as_cases(kb):
 
 def test_missing_key_shows_sources_instead_of_crashing(monkeypatch, tmp_path):
     from app.core.rag import embedding
+    monkeypatch.delenv("LEASE_OFFLINE", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.setattr(embedding, "ENV_FILE", tmp_path / ".env")
     result = answer(QUESTION)
@@ -121,6 +122,7 @@ def test_missing_key_shows_sources_instead_of_crashing(monkeypatch, tmp_path):
 def test_env_file_supplies_the_key(monkeypatch, tmp_path):
     import os
     from app.core.rag import embedding
+    monkeypatch.delenv("LEASE_OFFLINE", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     (tmp_path / ".env").write_text("# 주석\nOPENAI_API_KEY='sk-test'\n", encoding="utf-8")
     monkeypatch.setattr(embedding, "ENV_FILE", tmp_path / ".env")

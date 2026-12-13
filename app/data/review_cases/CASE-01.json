@@ -1,0 +1,147 @@
+{
+  "case_id": "CASE-01",
+  "query": "보증금이랑 계약금을 각각 얼마로 읽었나요?",
+  "doc_fingerprint": "8ac16ac11c447dcc0048e7a632e8bd35c0019d70eff37bc6a9a2f59e511d9b0d",
+  "classification": {
+    "intents": [
+      "amount"
+    ],
+    "requested_fields": [
+      "deposit",
+      "down_payment"
+    ],
+    "target_rank": null,
+    "confidence": 0.99,
+    "out_of_scope": false,
+    "out_of_scope_reason": null,
+    "method": "replay"
+  },
+  "route": {
+    "queue": "general",
+    "priority": "normal",
+    "reason": "요청 항목과 일치하는 확인된 원문 근거가 있습니다.",
+    "evidence_ids": [
+      "CASE-01:contract:p1:-:임대차보증금:deposit",
+      "CASE-01:contract:p1:-:계약금:down_payment"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "CASE-01:contract:p1:-:임대차보증금:deposit",
+      "case_id": "CASE-01",
+      "doc_version_hash": "789ee0ddf21ca6800d551d784ad72fc927bce1b97ee16d0855be82ad193bf162",
+      "document": "contract",
+      "page": 1,
+      "section": null,
+      "row": "임대차보증금",
+      "rank": null,
+      "field": "deposit",
+      "raw_text": "임대차보증금 150,000,000원",
+      "normalized_value": 150000000,
+      "source": {
+        "kind": "ocr",
+        "stored_response": true,
+        "mismatch_reference": null
+      },
+      "status": "confirmed",
+      "image_ref": "CASE-01-contract.png",
+      "bbox": [
+        0.2865546,
+        0.4278075,
+        0.4176471,
+        0.4438503
+      ],
+      "claim": "계약서의 임대차보증금은 150,000,000원입니다.",
+      "readings": [
+        150000000,
+        150000000
+      ],
+      "image_hash": "9777e42f3ae3c678de28bbea06d0086d85427b61e0f767ea0530a4ba3a5457fc"
+    },
+    {
+      "evidence_id": "CASE-01:contract:p1:-:계약금:down_payment",
+      "case_id": "CASE-01",
+      "doc_version_hash": "789ee0ddf21ca6800d551d784ad72fc927bce1b97ee16d0855be82ad193bf162",
+      "document": "contract",
+      "page": 1,
+      "section": null,
+      "row": "계약금",
+      "rank": null,
+      "field": "down_payment",
+      "raw_text": "계약금 15,000,000원",
+      "normalized_value": 15000000,
+      "source": {
+        "kind": "ocr",
+        "stored_response": true,
+        "mismatch_reference": null
+      },
+      "status": "confirmed",
+      "image_ref": "CASE-01-contract.png",
+      "bbox": [
+        0.2865546,
+        0.4604872,
+        0.4067227,
+        0.4777184
+      ],
+      "claim": "계약서의 계약금은 15,000,000원입니다.",
+      "readings": [
+        15000000,
+        15000000
+      ],
+      "image_hash": "9777e42f3ae3c678de28bbea06d0086d85427b61e0f767ea0530a4ba3a5457fc"
+    }
+  ],
+  "tool_status": "ok",
+  "missing_fields": [],
+  "draft": {
+    "sentences": [
+      {
+        "sentence": "계약서의 임대차보증금은 150,000,000원입니다.",
+        "evidence_ids": [
+          "CASE-01:contract:p1:-:임대차보증금:deposit"
+        ]
+      },
+      {
+        "sentence": "계약서의 계약금은 15,000,000원입니다.",
+        "evidence_ids": [
+          "CASE-01:contract:p1:-:계약금:down_payment"
+        ]
+      },
+      {
+        "sentence": "문의해 주셔서 감사합니다.",
+        "evidence_ids": []
+      }
+    ]
+  },
+  "draft_method": "template",
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "version": 2
+  },
+  "model_draft": {
+    "sentences": [
+      {
+        "sentence": "계약서의 임대차보증금은 150,000,000원으로 읽었습니다.",
+        "evidence_ids": [
+          "CASE-01:contract:p1:-:임대차보증금:deposit"
+        ]
+      },
+      {
+        "sentence": "계약서의 계약금은 15,000,000원으로 읽었습니다.",
+        "evidence_ids": [
+          "CASE-01:contract:p1:-:계약금:down_payment"
+        ]
+      },
+      {
+        "sentence": "문의해 주셔서 감사합니다.",
+        "evidence_ids": []
+      }
+    ]
+  },
+  "model_errors": [
+    "unsupported_statement",
+    "unsupported_statement"
+  ]
+}
