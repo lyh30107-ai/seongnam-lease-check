@@ -7,6 +7,7 @@ import pytest
 from app.core.agent import Inquiry, Store, handle
 from app.core.agent.classify import classify, classify_by_rule
 from app.core.agent.demo import sample_case
+from app.core.agent.review_checks import review_token
 from app.core.agent.models import (AI, CHECK, DOCUMENT, EXPERT, GENERAL, KST, NEED_INFO, OUT_OF_SCOPE, QUICK, RULE,
                                    URGENT, Ticket)
 from app.core.rag.answer import BANNED
@@ -142,8 +143,12 @@ def test_store_round_trip_and_reviewer_actions():
     assert not edited.problems and "담당자 수정" in edited.draft_by
     wrong = store.act(ticket.id, "편집", "담당자 김운영", draft="성남시 기준은 2억원 이하이고 이 집은 안전합니다.")
     assert any("2억원" in p for p in wrong.problems) and any("단정" in p for p in wrong.problems)   # 사람이 고친 글도 검사한다
-    store.act(ticket.id, "편집", "담당자 김운영", draft="성남시 기준은 1억4천500만원 이하입니다.")
-    approved = store.act(ticket.id, "승인", "담당자 김운영")
+    with pytest.raises(ValueError, match="문제"):
+        store.act(ticket.id, "승인", confirmed_version=review_token(wrong))
+    corrected = store.act(ticket.id, "편집", "담당자 김운영", draft="성남시 기준은 1억4천500만원 이하입니다.")
+    with pytest.raises(ValueError, match="다시 확인"):
+        store.act(ticket.id, "승인", "담당자 김운영")
+    approved = store.act(ticket.id, "승인", "담당자 김운영", confirmed_version=review_token(corrected))
     sent = store.act(ticket.id, "발송", "담당자 김운영")
     assert approved.status == "승인" and sent.status == "발송(모의)" and [t.id for t in store.outbox()] == [ticket.id]
     assert [s.action for s in sent.steps][-5:] == ["편집", "편집", "편집", "승인", "발송"] and sent.steps[-1].actor == "담당자 김운영"
@@ -190,7 +195,7 @@ def test_reprocess_keeps_id_and_history_and_clear_empties_the_store():
     kept = store.reprocess(first.id, again, actor="김담당")
     assert kept.id == first.id and len(kept.steps) > len(first.steps)
     assert any(s.action == "재처리" and s.actor == "김담당" for s in store.get(first.id).steps)
-    store.act(first.id, "승인")
+    store.act(first.id, "승인", confirmed_version=review_token(kept))
     store.act(first.id, "발송")
     with pytest.raises(ValueError):
         store.reprocess(first.id, handle(first.text, client=FakeClient(category(OUT_OF_SCOPE))))

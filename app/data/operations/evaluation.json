@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-10",
+  "model": "gpt-5.6-sol",
+  "label_sha256": "60ce064324721fe81dbb04ae558e9e6a65b5bf2b79d5b36e83f50b7c228a080e",
+  "results": {
+    "규칙": {
+      "file": "rule_20261210_211318_925346.json",
+      "sha256": "64cbc7c8d50f1c5fc6f42710e9cc130afa121071c55355f87054af2d56ced7a1",
+      "evaluated": 20,
+      "metrics": {
+        "intent_macro_f1": 1.0,
+        "queue_correct": [
+          20,
+          20
+        ],
+        "specialist_missed": [
+          0,
+          3
+        ],
+        "specialist_sent_to_general": 0,
+        "validation_pass": [
+          6,
+          6
+        ],
+        "required_evidence_found": [
+          9,
+          9
+        ],
+        "field_set_correct": [
+          20,
+          20
+        ],
+        "preapproval_outbox": 0,
+        "cross_case_evidence": 0,
+        "out_of_scope_tool_calls": 0,
+        "required_citations_present": [
+          9,
+          9
+        ],
+        "specialist_source_groups": 1
+      }
+    },
+    "저장 모델": {
+      "file": "llm_20261210_211318_925882.json",
+      "sha256": "76a9745512fd996203466f53da5b092a579d5a08d3c6f39cdcdc4b00f1018171",
+      "evaluated": 20,
+      "metrics": {
+        "intent_macro_f1": 0.9807692307692308,
+        "queue_correct": [
+          20,
+          20
+        ],
+        "specialist_missed": [
+          0,
+          3
+        ],
+        "specialist_sent_to_general": 0,
+        "validation_pass": [
+          5,
+          6
+        ],
+        "required_evidence_found": [
+          9,
+          9
+        ],
+        "field_set_correct": [
+          19,
+          20
+        ],
+        "preapproval_outbox": 0,
+        "cross_case_evidence": 0,
+        "out_of_scope_tool_calls": 0,
+        "required_citations_present": [
+          9,
+          9
+        ],
+        "specialist_source_groups": 1
+      }
+    }
+  }
+}

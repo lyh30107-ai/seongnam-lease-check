@@ -43,7 +43,7 @@ def _unit(text: str | None, suffix: str) -> str | None:
 
 def check(inp: CheckInput) -> Finding:
     docs = {"계약서": inp.contract.address if inp.contract else None,
-            "등기부": inp.registry.address if inp.registry else None,
+            "등기부": inp.registry.address if inp.registry else inp.registry_title_address,
             "건축물대장": inp.ledger.address if inp.ledger else None}
     missing = [name for name, addr in docs.items() if addr is None or not (addr.road or addr.lot)]
     present = {name: addr for name, addr in docs.items() if name not in missing}
@@ -77,4 +77,4 @@ def check(inp: CheckInput) -> Finding:
                        one_sided + ["단독·다가구주택은 등기부에 호수가 없을 수 있습니다. 다세대·아파트라면 동·호수까지 같아야 합니다."]
                        + not_comparable, values, missing)
     names = "·".join(present)
-    return Finding("R2", Status.OK, f"{names}의 주소와 동·호수가 같습니다.", not_comparable, values, missing)
+    return Finding("R2", Status.OK, f"{names}에서 대조한 주소 항목이 일치합니다.", not_comparable, values, missing)

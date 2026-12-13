@@ -91,6 +91,8 @@ def _token(page, text, score, bbox, unit):
             or any(type(v) not in (int, float) or not math.isfinite(v) for v in bbox)
             or bbox[0] > bbox[2] or bbox[1] > bbox[3]):
         raise LookupError("OCR 좌표가 올바르지 않습니다.")
+    if unit == "정규화" and any(not 0 <= v <= 1 for v in bbox):
+        raise LookupError("저장된 OCR 위치가 0~1 정규화 좌표 범위를 벗어났습니다.")
     return {"쪽": page, "텍스트": text, "신뢰도": score, "좌표 단위": unit,
             "왼쪽": bbox[0], "위": bbox[1], "오른쪽": bbox[2], "아래": bbox[3]}
 
@@ -132,21 +134,27 @@ def pdf_address_lines(data):
         raise LookupError("PDF의 텍스트를 읽지 못했습니다. 파일을 확인해 주세요.") from None
 
 
-def ocr_address_lines(rows):
-    """저장된 정규화 좌표와 CLOVA 픽셀 좌표 모두 같은 줄의 왼쪽부터 읽는다."""
+def ocr_word_lines(rows):
+    """같은 쪽·줄의 OCR 단어를 왼쪽부터 반환한다. 원래 좌표를 보존한다."""
     words = []
     anchor = None
     for row in sorted(rows, key=lambda r: (r["쪽"], (r["위"] + r["아래"]) / 2, r["왼쪽"])):
         center = (row["위"] + row["아래"]) / 2
         height = row["아래"] - row["위"]
         if anchor and (row["쪽"] != anchor[0] or center - anchor[1] > 0.5 * min(height, anchor[2])):
-            yield anchor[0], " ".join(w["텍스트"] for w in sorted(words, key=lambda w: w["왼쪽"]))
+            yield anchor[0], sorted(words, key=lambda w: w["왼쪽"])
             words = []
         if not words:
             anchor = (row["쪽"], center, height)
         words.append(row)
     if words:
-        yield anchor[0], " ".join(w["텍스트"] for w in sorted(words, key=lambda w: w["왼쪽"]))
+        yield anchor[0], sorted(words, key=lambda w: w["왼쪽"])
+
+
+def ocr_address_lines(rows):
+    """저장된 정규화 좌표와 CLOVA 픽셀 좌표 모두 같은 줄의 왼쪽부터 읽는다."""
+    for page, words in ocr_word_lines(rows):
+        yield page, " ".join(word["텍스트"] for word in words)
 
 
 _ADMIN = r"(?:[가-힣]+(?:특별자치도|특별자치시|광역시|특별시|도|시|군|구|읍|면)\s+)"

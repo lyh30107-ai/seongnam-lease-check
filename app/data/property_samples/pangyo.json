@@ -1,0 +1,22 @@
+{
+  "contract_sha256": "4656d4bde0bd229111b3b364aaaa85b30659ac7d260350e7f36f4d9802c2563c",
+  "capture_sha256": "01962968209b9a575dd180dc05393d45e0423f936268eae99e96187b3dc5a150",
+  "address_on_capture": "경기도 성남시 분당구 서판교로 29",
+  "dong": "918",
+  "building": "판교원마을",
+  "main_use": "공동주택",
+  "other_use": "아파트",
+  "ledger_table": {
+    "filename": "pangyo-ledger-row.jpg",
+    "sha256": "f76979a1483d734d87b553c7e6ff25ae5a5636be67f5c6b9620b7ba1357cf70b",
+    "page": 1,
+    "data_row": 1,
+    "cells": {
+      "building_name": ["판교원마을", [50, 425, 128, 460]],
+      "address.dong": ["918", [128, 425, 211, 460]],
+      "address.road": ["경기도 성남시 분당구 서판교로 29 (판교동)", [211, 425, 459, 460]],
+      "address.lot": ["경기도 성남시 분당구 판교동 585번지", [459, 425, 678, 460]],
+      "main_use": ["공동주택", [678, 425, 773, 460]]
+    }
+  }
+}

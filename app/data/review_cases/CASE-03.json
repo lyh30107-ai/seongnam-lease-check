@@ -1,0 +1,244 @@
+{
+  "case_id": "CASE-03",
+  "query": "을구 3번은 몇 번을 말소했고 남은 채권최고액은 얼마인가요?",
+  "doc_fingerprint": "3f77731e3d85ad05dd4e52196fb4fbc79fcd7300aa403e2d0696a152ce882f8e",
+  "classification": {
+    "intents": [
+      "cancellation"
+    ],
+    "requested_fields": [
+      "cancellation_target",
+      "remaining_max_claim"
+    ],
+    "target_rank": 3,
+    "confidence": 0.99,
+    "out_of_scope": false,
+    "out_of_scope_reason": null,
+    "method": "replay"
+  },
+  "route": {
+    "queue": "general",
+    "priority": "normal",
+    "reason": "요청 항목과 일치하는 확인된 원문 근거가 있습니다.",
+    "evidence_ids": [
+      "CASE-03:registry:p1:을구:1:cancelled_target_row",
+      "CASE-03:registry:p1:을구:2:remaining_max_claim",
+      "CASE-03:registry:p2:을구:3:cancellation_target"
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "CASE-03:registry:p1:을구:1:cancelled_target_row",
+      "case_id": "CASE-03",
+      "doc_version_hash": "ec7d2f39a6a6b290e90c27c2c9cd7351da4246e75a09edcd9857b349aad98a50",
+      "document": "registry",
+      "page": 1,
+      "section": "을구",
+      "row": "근저당권설정",
+      "rank": 1,
+      "field": "cancelled_target_row",
+      "raw_text": "1 근저당권설정 2023.02.21 2023.02.20 채권최고액 90,000,000원",
+      "normalized_value": 1,
+      "source": {
+        "kind": "model",
+        "stored_response": true,
+        "mismatch_reference": null
+      },
+      "status": "confirmed",
+      "image_ref": "CASE-03-registry-rank-1.png",
+      "bbox": [
+        0.0722354485888553,
+        0.2825403712514529,
+        0.220738091734316,
+        0.7070836625406653
+      ],
+      "claim": "등기부 1쪽 을구 1번의 근저당권설정 행에 취소선이 있습니다.",
+      "readings": [
+        {
+          "rank": 1,
+          "page": 1,
+          "kind": "mortgage",
+          "purpose": "근저당권설정",
+          "status": "cancelled",
+          "target_rank": null,
+          "cap_krw": 90000000,
+          "struck_through": true
+        },
+        {
+          "rank": 1,
+          "page": 1,
+          "kind": "mortgage",
+          "purpose": "근저당권설정",
+          "status": "cancelled",
+          "target_rank": null,
+          "cap_krw": 90000000,
+          "struck_through": true
+        }
+      ],
+      "image_hash": "f819fc916ef995daf4d2c437c6c0afbc34cc061560536cb2d14d736e2823e5ea"
+    },
+    {
+      "evidence_id": "CASE-03:registry:p1:을구:2:remaining_max_claim",
+      "case_id": "CASE-03",
+      "doc_version_hash": "ec7d2f39a6a6b290e90c27c2c9cd7351da4246e75a09edcd9857b349aad98a50",
+      "document": "registry",
+      "page": 1,
+      "section": "을구",
+      "row": "근저당권설정",
+      "rank": 2,
+      "field": "remaining_max_claim",
+      "raw_text": "2 근저당권설정 2024.09.24 2024.09.23 채권최고액 60,000,000원",
+      "normalized_value": 60000000,
+      "source": {
+        "kind": "model",
+        "stored_response": true,
+        "mismatch_reference": null
+      },
+      "status": "confirmed",
+      "image_ref": "CASE-03-registry-rank-2.png",
+      "bbox": [
+        0.7803108341749603,
+        0.290390624378398,
+        0.8700901790028014,
+        0.7159966022540638
+      ],
+      "claim": "등기부 1쪽 을구 2번의 남은 채권최고액은 60,000,000원입니다.",
+      "readings": [
+        {
+          "rank": 2,
+          "page": 1,
+          "kind": "mortgage",
+          "purpose": "근저당권설정",
+          "status": "active",
+          "target_rank": null,
+          "cap_krw": 60000000,
+          "struck_through": false
+        },
+        {
+          "rank": 2,
+          "page": 1,
+          "kind": "mortgage",
+          "purpose": "근저당권설정",
+          "status": "active",
+          "target_rank": null,
+          "cap_krw": 60000000,
+          "struck_through": false
+        }
+      ],
+      "image_hash": "c8a8c653a645a869041eb24b1d7ea6edd6cb531f5089921e387c432a3dce069f"
+    },
+    {
+      "evidence_id": "CASE-03:registry:p2:을구:3:cancellation_target",
+      "case_id": "CASE-03",
+      "doc_version_hash": "ec7d2f39a6a6b290e90c27c2c9cd7351da4246e75a09edcd9857b349aad98a50",
+      "document": "registry",
+      "page": 2,
+      "section": "을구",
+      "row": "1번근저당권설정등기말소",
+      "rank": 3,
+      "field": "cancellation_target",
+      "raw_text": "3 1번근저당권설정등기말소 2026.06.09 2026.06.08 대상 을구 1번",
+      "normalized_value": 1,
+      "source": {
+        "kind": "model",
+        "stored_response": true,
+        "mismatch_reference": null
+      },
+      "status": "confirmed",
+      "image_ref": "CASE-03-registry-rank-3.png",
+      "bbox": [
+        0.0722354485888553,
+        0.283657576060117,
+        0.30380844682698227,
+        0.7162111181283647
+      ],
+      "claim": "등기부 2쪽 을구 3번은 을구 1번을 말소한 기재입니다.",
+      "readings": [
+        {
+          "rank": 3,
+          "page": 2,
+          "kind": "cancellation",
+          "purpose": "1번근저당권설정등기말소",
+          "status": "recorded",
+          "target_rank": 1,
+          "cap_krw": null,
+          "struck_through": null
+        },
+        {
+          "rank": 3,
+          "page": 2,
+          "kind": "cancellation",
+          "purpose": "1번근저당권설정등기말소",
+          "status": "recorded",
+          "target_rank": 1,
+          "cap_krw": null,
+          "struck_through": null
+        }
+      ],
+      "image_hash": "7d70aae83994b1d2ae681acd0d5161ea924f5fd3ea8242fecf437d8ac4427a15"
+    }
+  ],
+  "tool_status": "ok",
+  "missing_fields": [],
+  "draft": {
+    "sentences": [
+      {
+        "sentence": "등기부 1쪽 을구 1번의 근저당권설정 행에 취소선이 있습니다.",
+        "evidence_ids": [
+          "CASE-03:registry:p1:을구:1:cancelled_target_row"
+        ]
+      },
+      {
+        "sentence": "등기부 1쪽 을구 2번의 남은 채권최고액은 60,000,000원입니다.",
+        "evidence_ids": [
+          "CASE-03:registry:p1:을구:2:remaining_max_claim"
+        ]
+      },
+      {
+        "sentence": "등기부 2쪽 을구 3번은 을구 1번을 말소한 기재입니다.",
+        "evidence_ids": [
+          "CASE-03:registry:p2:을구:3:cancellation_target"
+        ]
+      }
+    ]
+  },
+  "draft_method": "template",
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "version": 2
+  },
+  "model_draft": {
+    "sentences": [
+      {
+        "sentence": "등기부 2쪽 을구 3번은 을구 1번 근저당권설정등기를 말소한 기재입니다.",
+        "evidence_ids": [
+          "CASE-03:registry:p2:을구:3:cancellation_target"
+        ]
+      },
+      {
+        "sentence": "말소 후 남아 있는 권리는 을구 2번 근저당권설정이며, 채권최고액은 60,000,000원입니다.",
+        "evidence_ids": [
+          "CASE-03:registry:p1:을구:2:remaining_max_claim"
+        ]
+      },
+      {
+        "sentence": "문의해 주셔서 감사합니다.",
+        "evidence_ids": [
+          "CASE-03:registry:p2:을구:3:cancellation_target",
+          "CASE-03:registry:p1:을구:2:remaining_max_claim"
+        ]
+      }
+    ]
+  },
+  "model_errors": [
+    "unsupported_statement",
+    "unsupported_statement",
+    "missing_required_reference"
+  ],
+  "active_totals": [
+    60000000,
+    60000000
+  ]
+}

@@ -14,6 +14,8 @@ ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 
 def openai_client():
     """OpenAI 클라이언트. 키는 환경변수 OPENAI_API_KEY 또는 프로젝트 루트의 .env(깃에 올리지 않음)에서 읽는다."""
+    if os.environ.get("LEASE_OFFLINE") == "1":
+        raise RuntimeError("로컬 검증 모드에서는 OpenAI 연결을 사용하지 않습니다.")
     if not os.environ.get("OPENAI_API_KEY") and ENV_FILE.exists():
         for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
             name, sep, value = line.strip().partition("=")
