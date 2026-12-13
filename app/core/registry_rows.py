@@ -101,7 +101,7 @@ def _label_matches(raw, kind):
     return _near(value, kind)
 
 
-def extract_registry(tokens, filename, digest, source):
+def extract_registry(tokens, filename, digest, source, heading_reads=None):
     pages = defaultdict(list)
     for page, words in ocr_word_lines(tokens):
         pages[page].append(Row(page, len(pages[page])+1, words))
@@ -119,24 +119,34 @@ def extract_registry(tokens, filename, digest, source):
     def fact(label, ids):
         facts.append({"label": label, "evidence_ids": ids})
 
-    subjects = {}
+    candidates = {}
     for page, lines in pages.items():
+        choices = {}
         for row in lines:
             if row.box[1] > .35 or "집합건물" not in row.text:
                 continue
-            units = list(UNIT.finditer(row.text))
-            for m in units:
-                address = row.text.partition("집합건물")[2].lstrip("]】) ").split(m[0])[0]
-                if not address:
-                    continue
-                subjects.setdefault((address, m[1], m[2]), {})[page] = row
-    if len(subjects) != 1:
-        raise LookupError("같은 등기부의 동·호와 소재지를 하나로 특정할 수 없습니다.")
-    (_, dong, ho), anchored = next(iter(subjects.items()))
-    if set(anchored) != set(pages):
-        raise LookupError("일부 쪽의 동·호를 확인하지 못했습니다. 같은 전유부분의 쪽만 제출해 주세요.")
+            alternate = (heading_reads or {}).get((page, row.line))
+            reads = [row]
+            if alternate:
+                reads.append(Row(page, row.line, [{**row.words[0], "텍스트": alternate,
+                    "왼쪽": row.box[0], "위": row.box[1], "오른쪽": row.box[2], "아래": row.box[3]}]))
+            for read in reads:
+                for m in UNIT.finditer(read.text):
+                    prefix = read.text[:m.start()]
+                    if "집합건물" in prefix:
+                        address = prefix.partition("집합건물")[2].lstrip("]】) ")
+                        if address:
+                            choices.setdefault((address, m[1], m[2]), read)
+        if len({key[1:] for key in choices}) > 1:
+            raise LookupError("같은 쪽의 동·호 판독이 서로 다릅니다. 원문을 확인해 주세요.")
+        candidates[page] = choices
+    common = set.intersection(*(set(choices) for choices in candidates.values()))
+    if len(common) != 1:
+        raise LookupError("모든 쪽에서 일치하는 동·호와 소재지를 확인할 수 없습니다. 표제 행을 확인해 주세요.")
+    subject = common.pop()
+    _, dong, ho = subject
     unit = f"{dong}동 {ho}호"
-    first = anchored[min(anchored)]
+    first = candidates[min(candidates)][subject]
     fact(unit, [cite(first, "registry.unit", unit)])
     body, summary, amounts = defaultdict(list), defaultdict(list), defaultdict(list)
     empty, tables = defaultdict(list), set()
@@ -213,6 +223,11 @@ def extract_registry(tokens, filename, digest, source):
         fact("을구 기록사항 없음 · 채권최고액 기재 없음", [cite(r, "registry.을구.empty", "기록사항 없음")])
     elif not any(k[0] == "을구" for k in body):
         warnings.append("을구의 등기 내역을 확정하지 못했습니다.")
+    if any("가처분" in r.text or "압류" in r.text or "등기말소" in r.text
+           for lines in pages.values() for r in lines) and not any(
+               key.startswith("registry.갑구.") or key.startswith("registry.을구.") and key != "registry.을구.empty"
+               for key in (item["field"] for item in evidence.values())):
+        warnings.append("권리 관련 문구가 있지만 순위번호와 연결하지 못했습니다. 말소·존속 여부는 원문 확인이 필요합니다.")
     if len(facts) == 1:
         warnings.append("권리 행을 확인할 수 없습니다. 원문을 검토해 주세요.")
     return {"kind":"registry", "filename":filename, "source":source, "saved_response":source.startswith("저장된 OCR"),

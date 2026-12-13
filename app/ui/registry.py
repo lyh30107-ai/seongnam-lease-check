@@ -30,7 +30,7 @@ def registry_upload(data, filename, attach_button):
     doc = st.session_state.get("lookup_attachment")
     if not doc or doc.get("kind") != "registry":
         if not st.button("등기부 동·호와 권리 행 읽기", type="primary"):
-            st.caption("로컬 OCR로 표제부, 갑구·을구와 주요 등기사항 요약을 대조합니다.")
+            st.caption("각 쪽의 소재지와 동·호를 대조한 뒤 갑구·을구의 권리 행을 확인합니다.")
             return
         try:
             with st.spinner("등기부의 글자와 원문 행을 대조하는 중…"):
