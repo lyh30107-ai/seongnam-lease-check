@@ -6,3 +6,4 @@ numpy
 pyyaml
 requests>=2.31,<3
 pypdf>=5
+Pillow

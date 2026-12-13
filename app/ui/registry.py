@@ -3,7 +3,7 @@ import base64
 import streamlit as st
 
 from app.core.lookups import LookupError
-from app.core.registry_scan import read_registry_pdf, SAMPLE_REGISTRY
+from app.core.registry_sample import read_registry_document, SAMPLE_REGISTRY
 
 
 def registry_evidence(doc, key):
@@ -34,7 +34,7 @@ def registry_upload(data, filename, attach_button):
             return
         try:
             with st.spinner("등기부의 글자와 원문 행을 대조하는 중…"):
-                doc = read_registry_pdf(data, filename)
+                doc = read_registry_document(data, filename)
         except LookupError as exc:
             st.error(str(exc))
             return
@@ -49,7 +49,7 @@ def registry_upload(data, filename, attach_button):
 
 def sample_registry(key):
     data = SAMPLE_REGISTRY.read_bytes()
-    doc = read_registry_pdf(data, SAMPLE_REGISTRY.name)
+    doc = read_registry_document(data, SAMPLE_REGISTRY.name)
     st.download_button("가상 등기부 PDF 내려받기", data, file_name=SAMPLE_REGISTRY.name,
                        mime="application/pdf", key=f"sample-pdf-{key}", on_click="ignore")
     registry_evidence(doc, key)
