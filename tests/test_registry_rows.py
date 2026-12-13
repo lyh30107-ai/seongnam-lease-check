@@ -112,3 +112,11 @@ def test_heading_reread_requires_same_address_and_unit_on_every_page():
     second[1]["텍스트"] = heading.replace("401호", "402호")
     with pytest.raises(LookupError):
         extract_registry(first + second, "scan.pdf", "digest", "ocr", {(2, 2): heading})
+
+
+def test_split_korean_column_names_keep_cancellation_scoped_to_rank():
+    body = table(1, "갑구", [("4", "가처분", None), ("6", "4번가처분등기말소", None)])
+    body[3:5] = [word(1, .25, x, text, .02) for x, text in
+                 ((.04, "순"), (.07, "위"), (.10, "번호"), (.16, "등"), (.19, "기"), (.22, "목적"))]
+    doc = parse(body)
+    assert "갑구 6번 → 4번 가처분 말소" in labels(doc)
