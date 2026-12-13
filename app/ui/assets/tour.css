@@ -150,3 +150,8 @@
   .sheet-value { font-size: .82rem; }
   .tour-sheet .tour-citation { font-size: .8rem; }
 }
+.lease-tour .paper-icon {margin:0}
+.lease-tour .paper-icon::before {width:54%;left:23%;height:1px;top:30%}
+.lease-tour .tour-guide a {text-decoration:none}
+.lease-tour .tour-guide a[aria-current] {color:#007768}
+.lease-tour .tour-guide a[aria-current]::before{background:#008775}

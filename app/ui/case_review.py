@@ -62,7 +62,7 @@ def citation_buttons(ticket, rows, selected, index):
     with st.container(horizontal=True, key=f"refs_{ticket.id}_{index}", gap="xsmall"):
         for row in rows:
             eid = row["evidence_id"]
-            st.button(location(row), key=f"cite_{ticket.id}_{index}_{eid}",
+            st.button(location(row), icon=":material/description:", key=f"cite_{ticket.id}_{index}_{eid}",
                       type="primary" if selected == eid else "secondary",
                       on_click=select_evidence, args=(eid,))
 
@@ -83,7 +83,7 @@ def draft_panel(ticket, case, selected):
         st.caption(f"문의·회신 언어 · {LANGUAGES[ticket.language]}")
     records = {r["evidence_id"]: r for r in case["evidence"]}
     if ticket.route == QUICK:
-        st.markdown("#### 회신 초안")
+        st.html('<div class="case-section">회신 초안</div>')
         lines = ticket.draft.splitlines()
         reference_lines = references(case)
         for i, line in enumerate(lines):
@@ -119,7 +119,7 @@ def draft_panel(ticket, case, selected):
 
 
 def evidence_panel(ticket, case, selected):
-    st.subheader("원문 근거")
+    st.subheader("원문 근거", anchor=False)
     rows = case["evidence"]
     if not rows:
         st.info("요청 항목과 연결된 원문이 없습니다.")
@@ -130,7 +130,7 @@ def evidence_panel(ticket, case, selected):
         show_image(active)
         if active["case_id"] != "CASE-01":
             show_image(active, full=True)
-        if st.button("원문 확대", icon=":material/zoom_in:", key="expand_row"):
+        if st.button("원문 확대", width="stretch", icon=":material/zoom_in:", key="expand_row"):
             enlarged(active)
     st.caption({"REAL-01": "마스킹 원문 · 갑구 5·6번만 표시",
                 "CASE-02": "가상 문서 · 기명 부분 확대와 전체 행"}.get(ticket.case_id, "가상 문서 · 저장된 원문"))
@@ -160,7 +160,7 @@ def comparison_panel(active, case):
     tone = "warn" if reason else "ok"
     st.html(f'<div class="readings {tone}"><strong>{state}</strong>{values}</div>')
     if active["case_id"] == "CASE-01":
-        st.caption("원문 위치는 CLOVA OCR의 저장 좌표를 사용합니다.")
+        st.caption("회신의 인용 항목을 선택하면 해당 위치를 강조합니다.")
 
 
 def approval_controls(ticket, case, act):
@@ -180,11 +180,11 @@ def approval_controls(ticket, case, act):
             return
         checked = st.checkbox("원문과 회신 초안을 확인했습니다", key="verified_" + token, disabled=bool(reason))
         blocked = reason or ("" if checked else "원문과 회신 초안을 먼저 확인하세요.")
-        if st.button("회신 승인", disabled=bool(blocked), help=blocked or None, type="primary",
+        if st.button("회신 승인", icon=":material/check:", disabled=bool(blocked), help=blocked or None, type="primary",
                      width="stretch", key="approve_" + token):
             act(ticket.id, "승인", confirmed_version=token if checked else "")
     elif ticket.status == "승인":
-        if st.button("모의 발송", disabled=bool(reason), help=reason or "실제 메시지를 발송하지 않습니다.",
+        if st.button("모의 발송", icon=":material/send:", disabled=bool(reason), help=reason or "실제 메시지를 발송하지 않습니다.",
                      width="stretch", type="primary", key="send_" + token):
             act(ticket.id, "발송", expected_version=token)
     elif ticket.status == "이관":
@@ -215,7 +215,7 @@ def management(ticket, case, act):
     revision_button(ticket)
     if ticket.status == "검토 대기" and ticket.route == QUICK:
         edit, transfer = st.columns(2)
-        if edit.button("초안 편집", width="stretch", key="edit_open_" + token):
+        if edit.button("초안 편집", icon=":material/edit:", width="stretch", key="edit_open_" + token):
             edit_draft(ticket, case, act)
         if transfer.button("전문 검토로 이관", width="stretch", key="refer_" + token):
             act(ticket.id, "이관", expected_version=token)

@@ -11,6 +11,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from html import escape
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -36,7 +37,8 @@ from app.ui.revisions import revision_button  # noqa: E402
 from app.ui.operations import show_evaluation, show_performance  # noqa: E402
 from app.core.agent.multilingual import display_case  # noqa: E402
 from app.ui.languages import language_intake  # noqa: E402
-from app.ui.similar import similar_dialog  # noqa: E402
+from app.ui.similar import similar_dialog
+from app.ui.dashboard import dashboard, PAGES  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
 ASSETS = ROOT / "app" / "ui" / "assets"
@@ -120,22 +122,24 @@ def pick_sample() -> None:
 
 def open_saved(case_id):
     try:
-        st.session_state.selected = store().open_case(case_id).id
+        select_ticket(store().open_case(case_id).id)
     except ValueError as error:
         st.session_state.pop("selected", None)
         st.session_state.flash = str(error)
 
 
-def intake() -> None:
-    st.subheader("저장 사례")
-    for case_id, title in CASES.items():
+def saved_buttons(columns=1):
+    slots = st.columns(columns, gap="small") if columns > 1 else [st]
+    for n, (case_id, title) in enumerate(CASES.items()):
         active = st.session_state.get("selected") == f"LOCAL-{case_id}"
-        st.button(f"{case_id} · {title}", key=f"saved_{case_id}", width="stretch",
-                  type="primary" if active else "secondary", on_click=open_saved, args=(case_id,))
-    with st.expander("새 문의 접수", expanded=st.session_state.get("attach") == PREPARED_DOCUMENT):
-        new_inquiry()
-    if st.button("다국어 문의 접수", key="language_intake", icon=":material/translate:", width="stretch"):
-        language_intake(store())
+        slots[n % columns].button(title, key=f"saved_{case_id}", width="stretch", help=case_id,
+                  icon=":material/description:", type="primary" if active else "secondary",
+                  on_click=open_saved, args=(case_id,))
+
+
+def intake() -> None:
+    st.subheader("저장 사례", anchor=False)
+    saved_buttons()
     if st.button("유사 문의 검색", key="similar_history", icon=":material/search:", width="stretch"):
         tickets = store().list()
         current = next((t for t in tickets if t.id == st.session_state.get("selected")), None)
@@ -143,6 +147,7 @@ def intake() -> None:
     ticket_list()
 
 
+@st.dialog("새 문의 접수", width="large")
 def new_inquiry():
     if st.session_state.pop("clear_submitted_attachment", False):
         st.session_state.pop("prepared_document", None)
@@ -180,9 +185,9 @@ def new_inquiry():
             with st.spinner("분류하고 근거를 찾아 초안을 준비하는 중…"):
                 ticket = process(text, source == WITH_CASE, attachment=attachment)
             store().save(ticket)
-            st.session_state["selected"] = ticket.id
-            if attachment is not None:
-                st.session_state.clear_submitted_attachment = True
+            select_ticket(ticket.id)
+            st.session_state.clear_submitted_attachment = True
+            st.session_state.notice = "문의가 접수되었습니다."
             st.rerun()
 
 
@@ -190,24 +195,21 @@ def ticket_list():
     tickets = [t for t in store().list() if not t.source_version or t.id != f"LOCAL-{t.case_id}"]
     if not tickets:
         return
-    st.subheader("접수된 문의")
-    waiting = [t for t in tickets if t.status == "검토 대기"]
-    done = [t for t in tickets if t.status != "검토 대기"]
-    for group, title in ((waiting, None), (done, "처리한 문의")):
-        if title and group:
-            st.caption(title)
-        for t in group:
-            with st.container(border=True):
-                marks = ([badge("먼저 확인", "red")] if t.priority else []) + [badge(t.route, ROUTE_COLOR[t.route])]
-                if t.status != "검토 대기":
-                    marks.append(badge(t.status, "gray"))
-                st.markdown(" ".join(marks))
-                label = t.text if len(t.text) <= 60 else t.text[:60] + "…"
-                if st.session_state.get("selected") == t.id:
-                    label = "▶ " + label
-                if st.button(label, key=f"open-{t.id}", width="stretch"):
-                    st.session_state["selected"] = t.id
-                    st.rerun()
+    st.subheader("접수된 문의", anchor=False)
+    query = st.text_input("문의 검색", placeholder="문의 내용 검색", key="ticket_query",
+                          label_visibility="collapsed", icon=":material/search:")
+    tickets = [t for t in tickets if query.strip().lower() in t.text.lower()]
+    if not tickets:
+        st.caption("일치하는 문의가 없습니다.")
+        return
+    with st.container(height=335, border=False, key="ticket_scroll"):
+        for t in sorted(tickets, key=lambda t: (t.status != "검토 대기", not t.priority, -t.received_at.timestamp())):
+            label = t.text if len(t.text) <= 42 else t.text[:42] + "…"
+            state = "우선 확인" if t.priority and t.status == "검토 대기" else t.status
+            st.caption(f"{state}  ·  {t.route}")
+            st.button(label, key=f"open-{t.id}", width="stretch",
+                      type="primary" if t.id == st.session_state.get("selected") else "secondary",
+                      on_click=select_ticket, args=(t.id,))
 
 
 # ── 담당자 검토(오른쪽) ──────────────────────────────────────────────
@@ -216,6 +218,9 @@ def act(ticket_id: str, action: str, **kwargs) -> None:
         store().act(ticket_id, action, actor=st.session_state.get("reviewer") or "담당자", **kwargs)
     except ValueError as error:
         st.session_state["flash"] = str(error)
+    else:
+        st.session_state.notice = {"편집": "초안을 저장했습니다.", "발송": "모의 발송함에 기록했습니다."}.get(
+            action, f"{action} 처리를 기록했습니다.")
     st.rerun()
 
 
@@ -286,7 +291,7 @@ def review(right) -> None:
             evidence_panel(t, view, current)
             attached_comparison(view)
         return
-    st.subheader("담당자 검토")
+    st.subheader("담당자 검토", anchor=False)
     if t is None:
         with right.container(border=True, key="review_evidence"):
             st.subheader("원문 근거")
@@ -295,7 +300,7 @@ def review(right) -> None:
                 '<strong>검토할 문의를 선택하세요</strong>'
                 '<p>접수된 문의를 열면 회신 초안과 인용 근거가 여기에 표시됩니다.</p></div>')
         return
-    st.markdown(f"**{t.text}**")
+    st.html(f'<p class="case-query">{escape(t.text)}</p>')
     st.caption(f"{t.id}" + (f" · {t.case_id}" if t.case_id else "") + f" · {t.received_at.astimezone(KST):%Y-%m-%d %H:%M} 접수(한국 시간)"
                f" · 상태: {t.status} — {STATUS_HELP.get(t.status, '')}")
     st.markdown(f"분류 {who(t.category_by)} **{t.category}** — {t.category_reason}")
@@ -313,59 +318,66 @@ def review(right) -> None:
     token = review_token(t)
     st.markdown(f"##### 회신 초안 &nbsp; {who(AI if t.draft_by.startswith(AI) else RULE)}"
                 + (" " + badge("담당자 수정", "green") if "담당자 수정" in t.draft_by else ""))
-    st.caption("초안을 쓴 주체가 '규칙'이면 정해 둔 틀에 값을 넣은 글이고, 'AI'이면 모델이 자료를 읽고 쓴 글입니다.")
     editable = t.status == "검토 대기"
-    draft = st.text_area("회신 초안", t.draft, height=260, disabled=not editable, label_visibility="collapsed",
+    draft = st.text_area("회신 초안", t.draft, height=200 if len(t.draft) > 220 else 130, disabled=not editable, label_visibility="collapsed",
                          key=f"draft-{t.id}-{len(t.steps)}")
     if t.problems:
         st.warning("자동 검사에 걸린 내용\n\n" + "\n".join(f"- {p}" for p in t.problems))
     elif not t.draft.strip():
         st.warning("초안이 없습니다. 담당자가 원문을 보고 직접 작성해야 합니다.")
     else:
-        st.caption("자동 검사(인용 출처, 숫자, 전화번호, '안전·위험' 같은 단정 표현)에 걸린 내용이 없습니다. "
-                   "내용이 맞는지는 이 검사로 알 수 없으므로 아래 근거와 대조해 주세요.")
+        st.caption("수정한 내용은 저장할 때 다시 검사합니다. 승인 전에 원문 근거와 대조하세요.")
 
     def allowed(action: str) -> bool:
         return t.status in ACTIONS[action][1]
 
-    confirmed = st.checkbox("현재 초안과 근거를 대조했습니다", disabled=not editable or bool(t.approval_blocker),
-                            key=f"confirm-{t.id}-{token}")
-    cols = st.columns(4)
-    if cols[0].button("고친 글 저장", key=f"edit-{token}", disabled=not editable or draft.strip() == t.draft.strip(), width="stretch"):
-        act(t.id, "편집", draft=draft, expected_version=token)
-    if cols[1].button("승인", key=f"approve-{token}", type="primary",
-                      disabled=bool(t.approval_blocker) or not allowed("승인") or draft.strip() != t.draft.strip() or not confirmed,
-                      width="stretch", help=t.approval_blocker or "현재 초안과 근거를 확인해야 승인할 수 있습니다."):
-        act(t.id, "승인", expected_version=token, confirmed_version=token)
-    if cols[2].button("모의 발송", key=f"send-{token}", disabled=not allowed("발송"), width="stretch", help="승인 후 모의 발송함에 기록합니다."):
-        act(t.id, "발송", expected_version=token)
-    if cols[3].button("다시 열기", key=f"reopen-{token}", disabled=not allowed("다시 열기"), width="stretch"):
-        act(t.id, "다시 열기", expected_version=token)
-    cols = st.columns(4)
-    if cols[0].button("보완 요청", key=f"request-info-{token}", disabled=not allowed("보완 요청"), width="stretch"):
-        act(t.id, "보완 요청", note="; ".join(t.missing), expected_version=token)
-    if cols[1].button("이관", key=f"refer-{token}", disabled=not allowed("이관"), width="stretch"):
-        act(t.id, "이관", expected_version=token)
-    if cols[2].button("재처리", key=f"reprocess-{token}", disabled=t.status == "발송(모의)", width="stretch",
-                      help="같은 문의를 처음부터 다시 처리합니다."):
-        with st.spinner("다시 처리하는 중…"):
-            new = process(t.text, t.case_id == CASE_LABEL, attachment=t.attachment)
-        try:
-            store().reprocess(t.id, new, actor=st.session_state.get("reviewer") or "담당자", expected_version=token)
-        except ValueError as error:
-            st.session_state.flash = str(error)
-        st.rerun()
+    changed = draft.strip() != t.draft.strip()
+    if editable:
+        if changed:
+            if st.button("수정 저장", type="primary", key=f"edit-{token}", disabled=not draft.strip(), width="stretch"):
+                act(t.id, "편집", draft=draft, expected_version=token)
+        elif t.approval_blocker:
+            st.html(f'<div class="review-warning"><b>승인 보류</b>　{escape(t.approval_blocker)}</div>')
+        else:
+            confirmed = st.checkbox("현재 초안과 근거를 대조했습니다", key=f"confirm-{t.id}-{token}")
+            if st.button("회신 승인", key=f"approve-{token}", type="primary", width="stretch", disabled=not confirmed):
+                act(t.id, "승인", expected_version=token, confirmed_version=token)
+        left, right_action = st.columns(2)
+        if left.button("보완 요청", key=f"request-info-{token}", disabled=changed,
+                       type="primary" if t.route == NEED_INFO else "secondary", width="stretch"):
+            act(t.id, "보완 요청", note="; ".join(t.missing), expected_version=token)
+        if right_action.button("전문 검토 이관", key=f"refer-{token}", disabled=changed,
+                               type="primary" if t.route == EXPERT else "secondary", width="stretch"):
+            act(t.id, "이관", expected_version=token)
+    if allowed("발송"):
+        if st.button("모의 발송", key=f"send-{token}", width="stretch", type="primary"):
+            act(t.id, "발송", expected_version=token)
+    if allowed("다시 열기"):
+        if st.button("다시 열기", key=f"reopen-{token}", width="stretch"):
+            act(t.id, "다시 열기", expected_version=token)
+    if t.status != "발송(모의)":
+        with st.expander("문의 재처리"):
+            st.caption("저장된 초안을 새 처리 결과로 교체합니다. 이전 기록은 이력에 남습니다.")
+            if st.button("재처리", key=f"reprocess-{token}", disabled=changed, width="stretch"):
+                with st.spinner("다시 처리하는 중…"):
+                    new = process(t.text, t.case_id == CASE_LABEL, attachment=t.attachment)
+                try:
+                    store().reprocess(t.id, new, actor=st.session_state.get("reviewer") or "담당자", expected_version=token)
+                except ValueError as error:
+                    st.session_state.flash = str(error)
+                st.rerun()
 
     if not t.attachment:
         with right.container(border=True, key="review_evidence"):
-            st.subheader("검토 근거")
+            st.subheader("검토 근거", anchor=False)
             show_references(t)
-    show_history(t)
+    with st.expander("검토 이력"):
+        show_history(t)
 
 
 def show_references(t):
     if t.document_fields:
-        with st.expander("접수 서류 간 대조", expanded=True):
+        with st.expander("접수 서류 간 대조"):
             comparison_table(t.document_fields)
     if t.missing:
         st.markdown("##### 더 받아야 할 자료")
@@ -393,8 +405,7 @@ def show_references(t):
 
 def show_history(t):
     revision_button(t)
-    st.markdown("##### 검토 이력")
-    st.caption("시각은 한국 시간입니다. 각 단계 옆에 그 일을 한 주체를 적었습니다.")
+    st.caption("한국 시간 기준")
     for n, s in enumerate(t.steps, 1):
         st.markdown(f"{n}. `{s.at.astimezone(KST):%H:%M:%S}` {who(s.actor)} **{s.action}**" + (f" — {s.note}" if s.note else ""))
 
@@ -459,36 +470,37 @@ def roles() -> None:
 """)
 
 
-def workspace_settings(client, embed_query) -> None:
-    with st.popover("검토함 설정", icon=":material/tune:"):
-        st.text_input("담당자 이름", "담당자", key="reviewer", help="검토 이력에 처리한 사람으로 기록됩니다.")
-        if client is None:
-            st.caption("문의 분류 방식 · 규칙")
-        else:
-            st.caption(f"문의 분류·초안 · {CHAT_MODEL}" + (" · 의미 검색 사용" if embed_query else ""))
-        st.divider()
-        st.markdown("#### 시연 데이터")
-        if st.button("예시 문의 14건 접수", help="AI가 연결되어 있으면 모델을 14번 넘게 부릅니다."):
+@st.dialog("검토함 설정")
+def workspace_settings(client, embed_query):
+    name = st.text_input("담당자 이름", value=st.session_state.get("reviewer", "담당자"), max_chars=30,
+                         help="검토 이력에 표시할 이름입니다.")
+    st.caption(("분류 및 초안 작성 · " + CHAT_MODEL + (" · 의미 검색" if embed_query else "")) if client else
+               "오프라인 규칙 모드 · 저장된 사례와 로컬 지식베이스를 사용합니다.")
+    if st.button("이름 저장", type="primary", width="stretch", disabled=not name.strip()):
+        st.session_state.reviewer = name.strip()
+        st.rerun()
+    st.divider()
+    with st.expander("시연 데이터 관리"):
+        if client:
+            st.warning("예시 문의를 일괄 접수하면 모델 사용료가 발생할 수 있습니다.")
+        if st.button("예시 문의 14건 접수", width="stretch"):
             rows = sample_inquiries()
             bar = st.progress(0.0, "처리하는 중…")
             for n, row in enumerate(rows, 1):
                 store().save(process(row["text"], row["case"]))
                 bar.progress(n / len(rows), f"{n}/{len(rows)}")
             st.rerun()
-        if st.button("검토함 비우기"):
+        confirmed = st.checkbox("현재 검토함과 모의 발송함의 모든 기록을 삭제합니다.")
+        if st.button("검토함 비우기", disabled=not confirmed, width="stretch"):
             store().clear()
             st.session_state.pop("selected", None)
             st.rerun()
-        st.caption("예시 문의에는 가상 서류를 사용합니다.")
 
 
 def select_ticket(ticket_id):
+    st.session_state.pop("active_evidence", None)
     st.session_state.selected = ticket_id
-    open_workspace("문의 검토")
-
-
-def open_workspace(tab: str) -> None:
-    st.session_state.workspace_view = tab
+    st.session_state.workspace_view = "문의 검토"
 
 
 def show_feature_tour() -> None:
@@ -499,73 +511,94 @@ def show_feature_tour() -> None:
     st.html(template.replace("__CASE_PAGE__", page), unsafe_allow_javascript=True)
 
 
-def workspace_heading(title: str, instruction: str, style: str) -> None:
-    st.html(f'<header class="work-hero work-hero-{style}"><div><h2>{title}</h2>'
-            f'<p>{instruction}</p></div><span class="work-emblem" aria-hidden="true">'
-            '<i class="paper-icon"></i></span></header>')
+def navigate(event, tickets, client, embed_query):
+    state = st.session_state
+    go, value = event.get("go"), event.get("value", "")
+    in_queue = state.get("workspace_view") == "문의 검토" and not state.get("selected")
+    if in_queue and go in ("open", "settings", "language", "similar", "new"):
+        state.status_filter = event.get("filter", 0) if event.get("filter") in range(4) else 0
+        route = event.get("route", "")
+        state.route_filter = route if route in (QUICK, NEED_INFO, EXPERT) else ""
+        state.queue_search = str(event.get("query", ""))[:250]
+        step = event.get("step", 0)
+        state.queue_page = step if isinstance(step, int) and step >= 0 else 0
+    if go == "settings":
+        workspace_settings(client, embed_query)
+        return
+    if go == "language":
+        language_intake(store())
+        return
+    if go == "similar":
+        similar_dialog(tickets, None)
+        return
+    if go == "new":
+        new_inquiry()
+        return
+    if go == "open":
+        if not any(t.id == value for t in tickets):
+            state.flash = "문의가 변경되었습니다. 목록에서 다시 확인하세요."
+        else:
+            select_ticket(value)
+    elif go in ("nav", "list", "attention", "route"):
+        if go == "nav" and value not in PAGES:
+            return
+        returning = go == "list" and state.get("workspace_view") == "문의 검토" and state.get("selected")
+        state.workspace_view = value if go == "nav" else "문의 검토"
+        state.pop("selected", None)
+        state.status_filter = 2 if go == "attention" else (int(value) if go == "list" and str(value) in ("0", "1", "2", "3") else 0)
+        if not returning:
+            state.queue_search, state.queue_page = "", 0
+            state.route_filter = value if go == "route" and value in ROUTE_COLOR else ""
+    else:
+        return
+    st.rerun()
 
 
-def show_home(status: dict) -> None:
-    with st.container(key="lease_hero"):
-        intro, photo = st.columns([1.15, 1], gap="small", vertical_alignment="center")
-        with intro.container(key="home_intro"):
-            st.html('<h1 class="home-title">임대차 문의<br><span>검토함</span></h1>')
-            st.html('<p class="home-description">AI가 분류한 문의와 회신 초안을<br>계약서 원문과 함께 검토하세요.</p>')
-            with st.container(horizontal=True, key="home_actions"):
-                st.button("문의 검토하기", type="primary", icon=":material/arrow_forward:",
-                          on_click=open_workspace, args=("문의 검토",))
-                st.button("처리 절차 보기", on_click=open_workspace, args=("처리 절차",))
-        with photo.container(key="home_photo"):
-            st.image(str(ASSETS / "apartment-facade.webp"), width="stretch")
-            st.html('<a class="tour-link" href="#lease-features" target="_self">'
-                    '<span><small>문의 처리 예시 보기</small>“임대차보증금 항목 하나만 알려 주세요.”</span>'
-                    '<i aria-hidden="true">↓</i></a>')
-    show_feature_tour()
-    with st.container(horizontal=True, vertical_alignment="center", key="home_shortcuts"):
-        st.subheader("문의 처리 현황", anchor="lease-status")
-        st.button("문의 검토 열기", key="tour_open_review", on_click=open_workspace,
-                  args=("문의 검토",), type="primary")
-        st.button("운영 현황 열기", key="tour_open_operations", on_click=open_workspace,
-                  args=("운영 현황",))
-    with st.container(key="home_stats"):
-        for col, label in zip(st.columns(3), ("검토 대기", "보완 요청", "이관")):
-            col.metric("전문 검토 이관" if label == "이관" else label, f"{status.get(label, 0):,}건")
-    st.html('<p class="photo-credit">사진 · <a href="https://www.pexels.com/photo/facade-of-geometric-residential-building-under-blue-sky-5894319/" '
-            'target="_blank" rel="noopener noreferrer">Jacek Jan Skorupski / Pexels</a></p>')
-
-
-# ── 화면 ─────────────────────────────────────────────────────────────
 def main() -> None:
     client, embed_query = model_tools()
+    s = st.session_state
     st.html(ASSETS / "workspace.css")
     st.html(ASSETS / "case_review.css")
-    st.html('<div class="lease-wordmark"><span aria-hidden="true"></span>성남 임대차</div>')
-
-    home, tab_review, tab_lookup, tab_ops, tab_roles = st.tabs(
-        ["홈", "문의 검토", "서류 조회", "운영 현황", "처리 절차"], key="workspace_view", on_change="rerun"
-    )
-    if home.open:
-        with home:
-            show_home(store().summary()["status"])
-    with tab_review:
-        mode = "규칙 모드" if client is None else "저장 사례"
-        st.html(f'<div class="review-head"><h2>문의 검토</h2>'
-                f'<span>{mode} · LLM 저장 응답 {len(CASES)}건</span></div>')
-        left, middle, right = st.columns([1.07, 1.7, 1.43], gap="small")
-        with left.container(border=True, key="review_intake"):
-            intake()
-        with middle.container(border=True, key="review_desk"):
-            review(right)
-    with tab_lookup:
-        workspace_heading("서류 조회", "문서나 주소로 건물을 찾아 원본과 표제부를 대조하세요.", "documents")
-        show_lookups()
-    with tab_ops:
-        st.header("운영 현황")
-        workspace_settings(client, embed_query)
-        operations()
-    with tab_roles:
-        st.header("처리 절차")
-        roles()
+    tickets = store().list()
+    if s.get("selected") and not any(t.id == s.selected for t in tickets):
+        s.pop("selected", None)
+    page = s.get("workspace_view", "홈")
+    selected = page == "문의 검토" and s.get("selected")
+    event = dashboard(tickets, live=client is not None)
+    if event:
+        navigate(event, tickets, client, embed_query)
+    elif s.pop("open_intake", False):
+        new_inquiry()
+    if s.get("notice"):
+        st.toast(s.pop("notice"), icon=":material/check_circle:")
+    with st.container(key="desk_body" if selected else "body"):
+        if s.get("flash") and not selected:
+            st.error(s.pop("flash"))
+        if selected:
+            left, middle, right = st.columns([1.03, 1.68, 1.50], gap="small")
+            with left.container(border=True, key="review_intake"):
+                intake()
+            with middle.container(border=True, key="review_desk"):
+                review(right)
+        elif page in ("홈", "문의 검토"):
+            with st.container(key="training"):
+                st.subheader("저장 사례로 검토하기", anchor=False)
+                saved_buttons(columns=3)
+        elif page == "서류 조회":
+            with st.container(key="docs"):
+                show_lookups()
+        elif page == "운영 현황":
+            with st.container(key="ops"):
+                operations()
+        elif page == "처리 절차":
+            with st.container(key="how"):
+                show_feature_tour()
+                st.subheader("담당자 안내", anchor="lease-guide")
+                with st.expander("단계별 역할과 자동 검사 기준", expanded=True):
+                    roles()
+        mode = "시연용 데이터" if os.environ.get("LEASE_DEMO") == "1" else ("AI 연결" if client else "규칙 모드")
+        st.html(f'<div class="lease-footer"><span>성남 임대차  ·  {mode}</span>'
+                '<span>한국 시간 기준  ·  모의 발송만 지원합니다.</span></div>')
 
 
 main()

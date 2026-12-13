@@ -19,6 +19,9 @@ def prepare_inquiry(attachment):
     st.session_state.prepared_document = attachment
     st.session_state.attach = PREPARED_DOCUMENT
     st.session_state.workspace_view = "문의 검토"
+    st.session_state.pop("selected", None)
+    st.session_state.open_intake = True
+    st.session_state.clear_submitted_attachment = False
     if not st.session_state.get("text", "").strip():
         st.session_state.text = "첨부한 서류로 임대차계약을 점검해 주세요."
 
