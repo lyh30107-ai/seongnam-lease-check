@@ -31,7 +31,8 @@ from app.core.rag.answer import CHAT_MODEL  # noqa: E402
 from app.core.rag.index import get_kb  # noqa: E402
 from app.core.rules.models import CheckInput  # noqa: E402
 from app.ui.lookups import PREPARED_DOCUMENT, show_lookups  # noqa: E402
-from app.ui.registry import registry_evidence
+from app.ui.registry import registry_evidence, sample_registry
+from app.core.registry_scan import read_registry_pdf
 from app.ui.property_review import attached_comparison, comparison_table, show_ticket_documents  # noqa: E402
 from app.core.agent.property_review import from_structured  # noqa: E402
 from app.ui.revisions import revision_button  # noqa: E402
@@ -47,6 +48,7 @@ DB_PATH = Path(os.environ.get("LEASE_INBOX_DB", ROOT / "app" / "data" / "inbox.s
 CASE_LABEL = "가상 사례"
 NO_CASE, WITH_CASE = "서류 없음", "가상 사례 서류(계약서·등기부·건축물대장·광고)"
 OCR_FILE = "저장된 OCR 파일 첨부"
+REGISTRY_FILE, SAMPLE_FILE = "등기부 PDF 첨부", "가상 등기부 조회 · CASE-03"
 FIELD_LABELS = {"contract.address.road": "도로명주소", "contract.address.lot": "지번주소",
                 "contract.address.dong": "동", "contract.address.ho": "호",
                 "document.complex_name": "단지명"}
@@ -151,6 +153,7 @@ def intake() -> None:
 @st.dialog("새 문의 접수", width="large")
 def new_inquiry():
     if st.session_state.pop("clear_submitted_attachment", False):
+        st.session_state.pop("intake_registry_pdf", None)
         st.session_state.pop("prepared_document", None)
         st.session_state["attach"] = NO_CASE
         st.session_state["sample"] = None
@@ -158,13 +161,22 @@ def new_inquiry():
     st.selectbox("시연 문의 불러오기", sample_inquiries(), index=None, key="sample", on_change=pick_sample,
                  format_func=lambda r: r["text"], placeholder="예시 문의를 선택하세요")
     st.text_area("이용자 문의", key="text", height=120, placeholder="예: 확정일자는 어디 가서 받는 거예요?")
-    options = [NO_CASE, OCR_FILE, WITH_CASE]
+    options = [NO_CASE, REGISTRY_FILE, SAMPLE_FILE, OCR_FILE, WITH_CASE]
     if st.session_state.get("prepared_document") is not None:
         options.append(PREPARED_DOCUMENT)
     source = st.radio("함께 접수된 서류", options, key="attach")
     attachment = None
+    pdf = None
     if source == PREPARED_DOCUMENT:
         attachment = st.session_state.prepared_document
+    elif source == REGISTRY_FILE:
+        pdf = st.file_uploader("질문과 함께 접수할 등기부 PDF", type=["pdf"], key="intake_registry_pdf",
+                               help="접수 시 1~10쪽, 최대 50 MB의 등기부를 판독합니다.")
+        if pdf is not None and pdf.size > MAX_OCR_BYTES:
+            st.error("50 MB 이하의 파일을 선택해 주세요.")
+            pdf = None
+    elif source == SAMPLE_FILE:
+        attachment = sample_registry("intake")
     elif source == OCR_FILE:
         upload = st.file_uploader("임대 목적물 표시를 읽은 tokens.json", type="json", key="ticket_tokens")
         if upload is not None:
@@ -178,11 +190,19 @@ def new_inquiry():
         st.text(attachment["filename"])
         st.caption("현재 파일의 판독값과 원문 근거를 문의에 연결합니다.")
     if st.button("문의 접수", type="primary", width="stretch",
-                 disabled=source in (OCR_FILE, PREPARED_DOCUMENT) and attachment is None):
+                 disabled=(source in (OCR_FILE, PREPARED_DOCUMENT) and attachment is None)
+                 or (source == REGISTRY_FILE and pdf is None)):
         text = st.session_state.get("text", "").strip()
         if not text:
             st.warning("문의 내용을 적어 주세요.")
         else:
+            if source == REGISTRY_FILE:
+                try:
+                    with st.spinner("등기부의 동·호와 원문 근거를 판독하는 중…"):
+                        attachment = read_registry_pdf(pdf.getvalue(), pdf.name)
+                except LookupError as exc:
+                    st.error(str(exc))
+                    return
             with st.spinner("분류하고 근거를 찾아 초안을 준비하는 중…"):
                 ticket = process(text, source == WITH_CASE, attachment=attachment)
             store().save(ticket)
@@ -230,8 +250,9 @@ def attachment_review(t) -> None:
     if document.get("kind") == "registry":
         st.subheader(document["unit"], anchor=False)
         st.text(document["filename"])
-        for fact in document["registry_facts"][1:]:
-            st.write(fact["label"])
+        for fact in document["registry_facts"]:
+            if fact["label"] != document["unit"]:
+                st.write(fact["label"])
         for warning in document["warnings"]:
             st.warning(warning)
         return

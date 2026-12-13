@@ -3,7 +3,7 @@ import base64
 import streamlit as st
 
 from app.core.lookups import LookupError
-from app.core.registry_scan import read_registry_pdf
+from app.core.registry_scan import read_registry_pdf, SAMPLE_REGISTRY
 
 
 def registry_evidence(doc, key):
@@ -17,7 +17,8 @@ def registry_evidence(doc, key):
     by_id = {e["evidence_id"]: e for e in doc["evidence"]}
     for ref in facts[selected]["evidence_ids"]:
         item = by_id[ref]
-        st.caption(f"PDF {item['page']}쪽 · OCR {item['line']}행")
+        location = item.get("location") or f"OCR {item['line']}행"
+        st.caption(f"PDF {item['page']}쪽 · {location}")
         if item.get("image_png"):
             st.image(base64.b64decode(item["image_png"]), width="content")
         else:
@@ -39,7 +40,17 @@ def registry_upload(data, filename, attach_button):
             return
         st.session_state.lookup_attachment = doc
     st.markdown(f"#### {doc['unit']}")
-    for fact in doc["registry_facts"][1:]:
-        st.write(fact["label"])
+    for fact in doc["registry_facts"]:
+        if fact["label"] != doc["unit"]:
+            st.write(fact["label"])
     attach_button(doc)
     registry_evidence(doc, "upload")
+
+
+def sample_registry(key):
+    data = SAMPLE_REGISTRY.read_bytes()
+    doc = read_registry_pdf(data, SAMPLE_REGISTRY.name)
+    st.download_button("가상 등기부 PDF 내려받기", data, file_name=SAMPLE_REGISTRY.name,
+                       mime="application/pdf", key=f"sample-pdf-{key}", on_click="ignore")
+    registry_evidence(doc, key)
+    return doc
