@@ -12,6 +12,7 @@ from app.core.lookups import (
     MAX_OCR_BYTES, LookupError, document_addresses, ocr_word_lines, read_saved_tokens,
 )
 from app.core.rules.models import Address, BuildingLedger, CheckInput, Contract
+from app.core.registry_rows import extract_registry
 
 
 _PURPOSE = re.compile(r"^(?:(?:주택|상가건물|부동산|표준|아파트)\s*)?임대차\s*(?:목적물|(?:표준\s*)?계약서)|^임대할\s*주택의\s*표시")
@@ -68,6 +69,11 @@ def attachment_from_rows(data: bytes, filename: str, rows: Iterable[dict], *, so
             start += len(word) + 1
         line_counts[page] += 1
         lines.append(_Line(page, line_counts[page], " ".join(parts), words))
+    if source.startswith("저장된 OCR") and any(
+        re.search(r"등기사항(?:전부|일부)증명서", line.text.replace(" ", "")) for line in lines
+    ):
+        tokens = [token for line in lines for _, _, token in line.words]
+        return extract_registry(tokens, name, hashlib.sha256(data).hexdigest(), source)
     return _attachment(data, name, source, lines)
 
 

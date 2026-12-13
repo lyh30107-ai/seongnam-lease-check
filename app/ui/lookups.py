@@ -7,6 +7,7 @@ from streamlit.errors import StreamlitSecretNotFoundError
 from app.core.agent.attachments import attachment_from_lines, attachment_from_rows
 from app.core.postcode import selected_address
 from app.ui.address_picker_component import pick_address
+from app.ui.registry import registry_upload
 
 from app.core.lookups import (ADDRESS_PAGE_SIZE, MAX_OCR_BYTES, PAGE_SIZE, LookupError,
                               document_addresses, document_buildings, lookup_ledger, matching_buildings, ocr_address_lines,
@@ -23,13 +24,14 @@ def prepare_inquiry(attachment):
     st.session_state.open_intake = True
     st.session_state.clear_submitted_attachment = False
     if not st.session_state.get("text", "").strip():
-        st.session_state.text = "첨부한 서류로 임대차계약을 점검해 주세요."
+        st.session_state.text = (f"{attachment['unit']} 등기부에 적혀 있는 말소 대상과 남은 권리를 확인해 주세요." if attachment.get("kind") == "registry"
+                                 else "첨부한 서류로 임대차계약을 점검해 주세요.")
 
 
 def attachment_button(attachment):
     st.button("이 서류로 문의 작성", icon=":material/attach_file:",
               on_click=prepare_inquiry, args=(attachment,),
-              help="계약서의 임대 목적물 표시로 첨부합니다. 다음 화면에서 문의 내용을 확인하고 접수하세요.")
+              help="이 파일의 판독값과 원문 근거를 문의에 첨부합니다.")
 
 
 def setting(name):
@@ -48,10 +50,12 @@ def ocr_panel():
     source, result = st.columns([2, 3], gap="medium")
     with source.container(border=True, key="document_source"):
         st.markdown("#### 원본 서류")
-        mode = st.radio("파일 종류", ["텍스트 PDF", "스캔·사진", "저장된 판독 결과"], horizontal=True)
+        mode = st.radio("파일 종류", ["텍스트 PDF", "등기부 PDF", "스캔·사진", "저장된 판독 결과"], horizontal=True)
         local_pdf = mode == "텍스트 PDF"
         saved = mode == "저장된 판독 결과"
-        if local_pdf:
+        if mode == "등기부 PDF":
+            upload = st.file_uploader("등기사항증명서 PDF", type=["pdf"], key="registry_pdf")
+        elif local_pdf:
             upload = st.file_uploader("글자를 선택할 수 있는 PDF", type=["pdf"], key="text_document")
         elif saved:
             upload = st.file_uploader("저장된 OCR 파일 (tokens.json)", type=["json"], key="saved_tokens")
@@ -67,7 +71,7 @@ def ocr_panel():
                 except (OSError, ValueError, Image.DecompressionBombError, UnidentifiedImageError):
                     st.caption("미리보기를 표시할 수 없습니다.")
     with result.container(border=True, key="document_result"):
-        st.markdown("#### 건축물대장 대조")
+        st.markdown("#### 등기부 판독" if mode == "등기부 PDF" else "#### 문서 판독")
         read_document(mode, upload, local_pdf, saved)
 
 
@@ -94,10 +98,20 @@ def read_document(mode, upload, local_pdf, saved):
                 '<strong>원본 서류를 올려 주세요</strong>'
                 '<p>문서에서 읽은 주소를 확인한 뒤 해당 필지의 표제부를 조회할 수 있습니다.</p></div>')
         return
+    if mode == "등기부 PDF" or (local_pdf and st.session_state.get("lookup_attachment", {}).get("kind") == "registry"):
+        registry_upload(data, upload.name, attachment_button)
+        return
     if local_pdf:
         try:
             if "lookup_attachment" not in st.session_state:
                 lines = list(pdf_address_lines(data))
+                if not any(line.strip() for _, line in lines):
+                    st.info("텍스트가 없는 스캔 PDF입니다. 등기사항증명서는 아래에서 로컬로 판독하세요.")
+                    registry_upload(data, upload.name, attachment_button)
+                    return
+                if any("등기사항전부증명서" in line.replace(" ", "") for _, line in lines):
+                    registry_upload(data, upload.name, attachment_button)
+                    return
                 remember_document_fields(lines)
                 st.session_state.lookup_attachment = attachment_from_lines(data, upload.name, lines)
         except LookupError as error:
@@ -115,6 +129,8 @@ def read_document(mode, upload, local_pdf, saved):
     elif previous:
         rows = previous[1]
     else:
+        if data.startswith(b"%PDF-"):
+            st.caption("스캔 등기사항증명서는 ‘등기부 PDF’에서 외부 전송 없이 판독할 수 있습니다.")
         url, secret = setting("CLOVA_OCR_INVOKE_URL"), setting("CLOVA_OCR_SECRET")
         if not (url and secret):
             st.info("스캔 판독은 아직 연결되지 않았습니다. 주소를 알고 있다면 ‘주소로 조회’를 이용하세요.")
@@ -141,8 +157,11 @@ def read_document(mode, upload, local_pdf, saved):
             except LookupError as error:
                 st.error(str(error))
                 return
-        attachment_button(st.session_state.lookup_attachment)
-        document_ledger_panel()
+        if st.session_state.lookup_attachment.get("kind") == "registry":
+            registry_upload(data, upload.name, attachment_button)
+        else:
+            attachment_button(st.session_state.lookup_attachment)
+            document_ledger_panel()
         with st.expander("판독한 원문과 좌표 보기"):
             needle = st.text_input("인식 단어 찾기", key="ocr_search", placeholder="예: 보증금 또는 150,000,000")
             matched = [row for row in rows if needle.strip() in row["텍스트"]]
